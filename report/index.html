@@ -1,0 +1,204 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- r:head -->
+<title>danaseq-rust: the danaSeq metagenomics pipeline rewritten in Rust — Cryomics Lab</title>
+<meta name="description" content="We rewrote the tools behind the lab&#x27;s danaSeq metagenome pipeline as 72 Rust programs with no third-party Rust dependencies. The Prodigal port matches Prodigal 2.6.3 on 99.993% of genes, and the CheckM2 port matches CheckM2 1.1.0 exactly when both read the same proteins. Speed figures are our own measurements and not yet repeated independently.">
+<link rel="canonical" href="https://cryomics.org/reports/danaseq-rust/">
+<meta name="author" content="R. Eric Collins">
+<meta property="og:type" content="article">
+<meta property="og:title" content="danaseq-rust: the danaSeq metagenomics pipeline rewritten in Rust">
+<meta property="og:description" content="We rewrote the tools behind the lab&#x27;s danaSeq metagenome pipeline as 72 Rust programs with no third-party Rust dependencies. The Prodigal port matches Prodigal 2.6.3 on 99.993% of genes, and the CheckM2 port matches CheckM2 1.1.0 exactly when both read the same proteins. Speed figures are our own measurements and not yet repeated independently.">
+<meta property="og:url" content="https://cryomics.org/reports/danaseq-rust/">
+<meta property="og:image" content="https://cryomics.org/reports/danaseq-rust/img/thumb.png">
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="/assets/css/style.css?v=20261204d">
+<link rel="stylesheet" href="/assets/css/report.css?v=20261210a">
+<link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml">
+<!-- /r:head -->
+<style>
+  /* report-specific styles only; reuse report.css classes first */
+</style>
+</head>
+<body class="report">
+<!-- r:nav -->
+<nav class="nav"><div class="nav-in">
+  <a class="brand" href="/">Cryomics Lab</a>
+  <a href="/people/">People</a>
+  <a href="/projects/">Projects</a>
+  <a href="/publications/">Publications</a>
+  <a href="/data/">Data</a>
+  <a href="/code/">Code</a>
+  <a href="/reports/">Reports</a>
+  <a href="/outreach/">Outreach</a>
+  <a href="/photos/">Photos</a>
+  <a href="/archives/" class="hide-sm">Archive</a>
+</div></nav>
+<!-- /r:nav -->
+<main>
+<!-- r:title -->
+<header class="r-head">
+<p class="eyebrow"><a href="/reports/">Reports</a><span class="r-status draft">draft</span></p>
+<h1>danaseq-rust: the danaSeq metagenomics pipeline rewritten in Rust</h1>
+<p class="r-dek">Seventy-two small Rust programs replace the Python, Java and C tools behind our assembly and binning pipeline, and two of them reproduce their originals almost exactly.</p>
+<div class="r-byline"><div><h4>Authors</h4><p><a href="https://cryomics.org/people/">R. Eric Collins</a></p></div><div><h4>Affiliations</h4><p>Cryomics Lab, University of Manitoba</p></div><div><h4>Dates</h4><p class="r-dates">Not yet posted<br>Last revised <time datetime="2026-12-14">14 Dec 2026</time><br>Unpublished draft</p></div><div><h4>Code &amp; data</h4><p><a href="https://github.com/Cryomics-Lab/reports-danaseq-rust/tree/COMMIT">Code</a><br><a href="https://github.com/rec3141/danaseq-rust/tree/511c4167d751744ddc48ae125d98a3f9cf0f3261">danaseq-rust source, commit 511c416 (MIT; orfcall-rs GPL-3.0)</a><br><a href="https://github.com/rec3141/danaSeq">Upstream danaSeq pipeline</a><br><a href="https://www.ebi.ac.uk/ena/browser/view/ERR15799235">Polar metagenome ERR15799235 (ENA)</a></p></div></div>
+<p class="r-ai"><strong>How this was made.</strong> Gemini 4 Neon (Antigravity), GPT-6.3 Astra (Codex), Claude Opus 5.5 (Claude Code) wrote the Rust code and benchmarks (mostly Gemini), checked the benchmark claims independently (mostly GPT), and drafted this report (Claude). <strong>Not yet reviewed by a person.</strong></p>
+</header>
+<!-- /r:title -->
+
+<article class="r-body">
+  <nav class="r-toc"></nav>
+
+  <div class="r-key">
+    <h4>Key findings</h4>
+    <ul>
+      <li>We rewrote the tools behind danaSeq as 72 Rust programs; 68 are ready for routine use, three assemblers are experimental and one binner is optional.</li>
+      <li>The Rust port of Prodigal matched Prodigal 2.6.3 on 113,305 of 113,313 genes (99.993%), with identical coordinates, proteins and gene names.</li>
+      <li>The Rust port of CheckM2 gave the same scores as CheckM2 1.1.0 for all 388 test bins when both read the same proteins.</li>
+      <li>On 16 polar metagenomes the Rust binning workflow ran in a median 2.4 minutes per sample, against 45.5 minutes for the original; we have not yet repeated the timing independently.</li>
+    </ul>
+  </div>
+
+  <h2 id="introduction">Introduction</h2>
+  <p>danaSeq is the lab's pipeline for turning metagenome reads into assemblies and metagenome-assembled genomes
+  (MAGs). Like most such pipelines, it strings together dozens of programs written in Python, Java, C, C++, Perl and R,
+  each with its own environment. The containers for the full set take many gigabytes, and a single binning run
+  on one sample takes most of an hour on 32 cores.</p>
+  <p>danaseq-rust replaces those programs with small Rust programs, one per tool or group of tools. Each one aims to
+  accept the same inputs and produce the same outputs as the program it replaces. The whole set builds from source
+  with the Rust standard library and a few system C libraries, and uses no third-party Rust packages.
+  The code is public under the MIT licence, except the Prodigal port, which is GPL-3.0 like Prodigal itself.</p>
+  <p>Most of the code was written by AI coding agents, with a second agent from a different model family checking
+  the benchmark claims against the saved outputs. This report says which results were checked that way and which
+  were not.</p>
+
+  <h2 id="tools">What it replaces</h2>
+  <p>The table lists the upstream programs that have a Rust replacement marked ready for routine use. Each Rust
+  program was tested against the original on real or simulated data; the developers' own test results are summarized in the
+  repository's CRATES.md.</p>
+  <figure id="tab-keep" class="l-wide">
+    <table class="r-tbl">
+      <thead><tr><th>Stage</th><th>Upstream programs with a Rust replacement</th></tr></thead>
+      <tbody>
+        <tr><td>Read preparation</td><td>BBTools (BBDuk, Clumpify, BBMerge, BBNorm, Tadpole, BBSplit, Seal, Dedupe, Reformat, BBMask, Repair, KmerCountExact), FastQC, Filtlong, SortMeRNA, barrnap, seqkit, MultiQC</td></tr>
+        <tr><td>Mapping and depth</td><td>minimap2, strobealign, BBMap, samtools, bcftools, bedtools, jgi_summarize_bam_contig_depths, CoverM, skani, featureCounts, Salmon</td></tr>
+        <tr><td>Assembly support</td><td>Pilon, Polypolish, Racon, QUAST, Bandage</td></tr>
+        <tr><td>Binning</td><td>MetaBAT2, SemiBin2, COMEBin, VAMB, MaxBin2, LorBin</td></tr>
+        <tr><td>Bin refinement</td><td>Binette, DAS Tool, MAGScoT</td></tr>
+        <tr><td>Genome quality</td><td>CheckM, CheckM2, BUSCO and EukCC, Tiara and Whokaryote</td></tr>
+        <tr><td>Genes and proteins</td><td>Prodigal, HMMER (hmmsearch), DIAMOND, MMseqs2 linclust, MetaEuk</td></tr>
+        <tr><td>Annotation</td><td>Bakta and Prokka, KofamScan, eggNOG-mapper, AMRFinderPlus, dbCAN, DefenseFinder, antiSMASH, geNomad, CheckV</td></tr>
+        <tr><td>Taxonomy and trees</td><td>GTDB-Tk, Kraken2, Kaiju, MAFFT, MUSCLE, FastTree, IQ-TREE, Roary and Panaroo</td></tr>
+        <tr><td>Ecology and plots</td><td>vegan and phyloseq, DESeq2, edgeR and limma-voom, t-SNE and UMAP</td></tr>
+      </tbody>
+    </table>
+    <figcaption>Upstream programs whose Rust replacement the developers marked ready for routine use. A
+    replacement may cover only the commands the pipeline uses, not every option of the original. Three Rust
+    de novo assemblers (short-read, long-read and strain-aware) are experimental and do not yet replace MEGAHIT,
+    metaSPAdes, metaFlye or metaMDBG.</figcaption>
+  </figure>
+
+  <h2 id="checked">Two tools checked against their originals</h2>
+  <p>Gene calling and genome quality scoring are the two steps whose output other people most often compare against
+  published numbers, so we checked them first.</p>
+  <p>The Rust gene caller, orfcall-rs, is a faithful port of Prodigal 2.6.3's metagenome mode, including its 50
+  built-in training models. On a 69 Mb polar assembly and a 27 Mb set of circular nanopore contigs, it reproduced
+  113,305 of Prodigal's 113,313 genes exactly: same contig, strand, start, stop, protein and gene name. The eight
+  genes that differ share their stop codon with Prodigal and differ only at the start<span class="r-fn">The developers traced these to a reverse-strand ribosome-binding-site check in Prodigal that
+  reads past the start of the contig, affecting genes within 15 bp of a contig end. We have not confirmed that explanation independently.</span>. A second agent
+  repeated this comparison from the saved outputs and got the same counts. On four threads it called genes on the
+  69 Mb assembly in 11 seconds, against 155 seconds for single-threaded Prodigal (developer timing).</p>
+  <p>The Rust CheckM2, checkm2-rs, reads CheckM2 1.1.0's own model files unchanged. When both programs were given
+  the same predicted proteins and protein alignments, all 388 test bins received identical completeness and
+  contamination scores (<a data-fig="fig-checkm2"></a>, left). When each program called its own genes, the scores
+  differed by 0.78 percentage points of completeness and 0.22 points of contamination on average. Those gaps come
+  from gene calling and from CheckM2 switching between its two completeness models near the boundary.</p>
+
+  <figure id="fig-checkm2">
+    <img src="img/checkm2-parity.png" alt="Four scatter plots of CheckM2 completeness and contamination, upstream against Rust, for 388 bins. With shared inputs every point lies on the diagonal; with separate gene calls a few points scatter.">
+    <figcaption>CheckM2 1.1.0 (x) against checkm2-rs (y) for the same 388 bins from four data sets. Left: both
+    programs read the same proteins and alignments, and every score matches. Right: each program calls its own genes.
+    Insets show contamination from 0 to 10%.</figcaption>
+  </figure>
+
+  <h2 id="speed">Running time</h2>
+  <p>We timed the full binning workflow, from contigs and read depths to refined bins, on 16 public polar
+  metagenomes (<a data-fig="fig-time"></a>). The original workflow took a median 45.5 minutes of task time per
+  sample on 32 cores, most of it in SemiBin2. The Rust workflow took a median 2.4 minutes on 4 cores. These times
+  are the developers' own measurements and include different numbers of binners on each side, so they show the
+  order of magnitude rather than a matched comparison.</p>
+
+  <figure id="fig-time" class="l-wide">
+    <img src="img/time-accumulation.png" alt="Four line charts of cumulative task time by pipeline stage. The upstream curves rise to 45 to 77 minutes; the Rust curves stay under 10 minutes except on a 1.38 Gb nanopore co-assembly.">
+    <figcaption>Cumulative task time by pipeline stage. A: binning on 16 polar metagenomes, upstream against two Rust
+    settings. B: the upstream assembly pipeline, where three assemblers take most of the time. C: two multi-sample
+    co-assemblies. D: the Rust binners on the CAMI III gut data set as binners are added. Developer measurements;
+    parallel tasks overlap in elapsed time.</figcaption>
+  </figure>
+
+  <h2 id="discussion">Discussion</h2>
+  <p>For gene calling and quality scoring, the Rust tools can stand in for the originals without changing the
+  numbers a reader would compare against. For the other tools, the evidence is the developers' own tests. Those
+  tests are recorded in the repository, but most have not been repeated by anyone else.</p>
+  <p>The binning workflow is not a drop-in replacement in the same sense. The Rust binners place considerably more
+  DNA into bins than the originals on our polar samples, and bins from the two workflows often differ by whole
+  contigs. More binned DNA can raise both completeness and contamination, so we treat the binning workflow as a
+  new method to be judged on its results, not as a copy of the old one.</p>
+  <p>The three Rust assemblers work on small test sets but would run out of memory, or have not been tested, on
+  full metagenomes. MEGAHIT, metaSPAdes, metaFlye and metaMDBG remain the production assemblers.</p>
+
+  <h2 id="methods">Methods</h2>
+  <p>Source code: github.com/rec3141/danaseq-rust at commit 511c416, built with stable Rust. Gene calling was compared
+  with Prodigal 2.6.3 (<code>-p meta</code>) on the assembly of ENA run ERR15799235 (69.0 Mb, 33,064 contigs
+  of at least 1 kb) and on 27.1 Mb of circular nanopore contigs; genes were matched on contig, strand, start and
+  stop, then compared by protein sequence and gene name. CheckM2 1.1.0 was compared with checkm2-rs on 388 bins
+  (202 and 139 from two refiners on a nanopore co-assembly, 41 polar, 6 from a ZymoBIOMICS mock community), once
+  with shared Prodigal proteins and DIAMOND alignments and once end to end. Timings come from Nextflow traces for
+  the original pipeline and from the Rust driver's own trace for the Rust workflow.</p>
+</article>
+
+<div class="r-appendix">
+  <div id="r-footnotes"></div>
+  <div id="r-references"></div>
+<!-- r:cite -->
+<h3>Citation</h3><p>R. Eric Collins (2026). danaseq-rust: the danaSeq metagenomics pipeline rewritten in Rust. <em>Cryomics Lab Reports</em>. <a href="https://cryomics.org/reports/danaseq-rust/">https://cryomics.org/reports/danaseq-rust/</a></p><pre>@article{collins2026danaseq,
+  author = {R. Eric Collins},
+  title = {danaseq-rust: the danaSeq metagenomics pipeline rewritten in Rust},
+  journal = {Cryomics Lab Reports},
+  year = {2026},
+  url = {https://cryomics.org/reports/danaseq-rust/}
+}</pre>
+<p>Reports are released under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>; code under the licence of its repository.</p>
+<!-- /r:cite -->
+</div>
+</main>
+
+<script type="application/json" id="r-refs">
+{}
+</script>
+<!-- r:foot -->
+<footer><div class="foot-in">
+  <div>© 2026 R. Eric Collins · Winnipeg, Manitoba</div>
+  <div>
+    <a href="https://scholar.google.com/citations?user=St9qTsMAAAAJ&hl=en">Scholar</a> ·
+    <a href="https://github.com/rec3141">GitHub</a> ·
+    <a href="https://orcid.org/0000-0002-5858-2395">ORCID</a> ·
+    <a href="https://bsky.app/profile/eric.cryomics.org">Bluesky</a> ·
+    <a href="https://bsky.app/profile/lab.cryomics.org">Lab Bluesky</a> ·
+    <a href="https://x.com/rec3141">X</a> ·
+    <a href="/photos/">Photos</a>
+    &nbsp; <button class="themed" onclick="tt()">theme</button>
+  </div>
+</div></footer>
+<script>
+function tt(){var r=document.documentElement,c=r.getAttribute('data-theme');
+var n=c==='dark'?'light':(c==='light'?'dark':(matchMedia('(prefers-color-scheme: dark)').matches?'light':'dark'));
+r.setAttribute('data-theme',n);try{localStorage.setItem('theme',n)}catch(e){}}
+(function(){try{var t=localStorage.getItem('theme');if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}})();
+</script>
+<script src="/assets/js/report.js?v=20261210a"></script>
+<!-- /r:foot -->
+
+</body></html>

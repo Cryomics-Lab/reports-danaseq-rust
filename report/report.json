@@ -1,0 +1,29 @@
+{
+  "slug": "danaseq-rust",
+  "title": "danaseq-rust: the danaSeq metagenomics pipeline rewritten in Rust",
+  "dek": "Seventy-two small Rust programs replace the Python, Java and C tools behind our assembly and binning pipeline, and two of them reproduce their originals almost exactly.",
+  "summary": "We rewrote the tools behind the lab's danaSeq metagenome pipeline as 72 Rust programs with no third-party Rust dependencies. The Prodigal port matches Prodigal 2.6.3 on 99.993% of genes, and the CheckM2 port matches CheckM2 1.1.0 exactly when both read the same proteins. Speed figures are our own measurements and not yet repeated independently.",
+  "status": "draft",
+  "published": null,
+  "updated": "2026-12-14T15:30",
+  "authors": [
+    {"name": "R. Eric Collins", "url": "https://cryomics.org/people/", "affil": [1]}
+  ],
+  "affiliations": ["Cryomics Lab, University of Manitoba"],
+  "ai": {
+    "tools": ["Gemini 4 Neon (Antigravity)", "GPT-6.3 Astra (Codex)", "Claude Opus 5.5 (Claude Code)"],
+    "role": "wrote the Rust code and benchmarks (mostly Gemini), checked the benchmark claims independently (mostly GPT), and drafted this report (Claude)",
+    "reviewed_by": [],
+    "reviewed": null
+  },
+  "code": "https://github.com/Cryomics-Lab/reports-danaseq-rust/tree/COMMIT",
+  "data": [
+    {"label": "danaseq-rust source, commit 511c416 (MIT; orfcall-rs GPL-3.0)", "url": "https://github.com/rec3141/danaseq-rust/tree/511c4167d751744ddc48ae125d98a3f9cf0f3261"},
+    {"label": "Upstream danaSeq pipeline", "url": "https://github.com/rec3141/danaSeq"},
+    {"label": "Polar metagenome ERR15799235 (ENA)", "url": "https://www.ebi.ac.uk/ena/browser/view/ERR15799235"}
+  ],
+  "doi": null,
+  "thumbnail": "img/thumb.png",
+  "tags": ["software", "metagenomics", "binning", "rust"],
+  "changelog": []
+}
