@@ -165,7 +165,8 @@
   <h2 id="discussion">Discussion</h2>
   <p>For gene calling and quality scoring, the Rust tools can stand in for the originals without changing the
   numbers a reader would compare against. For the other tools, the evidence is the developers' own tests and the two
-  code reviews above. The reviews covered 26 of the 72 programs, so the other 46 rest on the developers' tests alone.
+  code reviews above. The reviews read 26 of the 72 programs closely; apart from the gzip test, which exercised readers across the
+  whole repository, the other 46 rest on the developers' tests alone.
   The second review shows that a passing test suite was not enough: it missed several ways a run could lose data.</p>
   <p>The binning workflow is not a drop-in replacement in the same sense. The Rust binners place considerably more
   DNA into bins than the originals on our polar samples, and bins from the two workflows often differ by whole
