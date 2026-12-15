@@ -1,0 +1,91 @@
+{
+  "commit": "bae641e",
+  "threads": 6,
+  "seed": 42,
+  "default": {
+    "total_wall_sec": 389.266,
+    "sum_stage_wall_sec": 383.507,
+    "peak_rss_mb": 1837.8,
+    "failed_stages": [],
+    "exit_code": 0,
+    "stage_wall_sec": {
+      "01_eukscreen": 5.239,
+      "02a_filter_1kb": 1.624,
+      "02_orfcall": 54.89,
+      "03_hmmscan": 35.489,
+      "03b_markers_json": 0.022,
+      "04a_metabat_rs": 9.573,
+      "04b_semibin_rs": 13.456,
+      "04c_comebin_rs": 187.935,
+      "04d_vamb_rs": 37.31,
+      "05_peel_metabat_rs": 3.56,
+      "05_peel_semibin_rs": 3.555,
+      "05_peel_comebin_rs": 7.214,
+      "05_peel_vamb_rs": 2.399,
+      "06a_binette_rs": 0.735,
+      "06b_magscot_rs": 0.532,
+      "06c_extract_bins": 2.224,
+      "07a_checkm_rs": 1.13,
+      "07b_rrna_sort_rs": 3.24,
+      "08a_mge_scan_rs": 4.809,
+      "08b_bgc_defense_rs": 1.49,
+      "08c_vizprep_rs": 7.081
+    },
+    "expanded_wall_sec": {
+      "04e_lorbin_rs": 40.295,
+      "09a_checkm2_rs": 380.931,
+      "09b_gtdb_place_rs": 8.243,
+      "09c_bakta_annot_rs": 6.193,
+      "09d_skani_rs": 0.115,
+      "09e_amr_scan_rs": 5.08,
+      "09f_quast_rs": 5.792,
+      "09g_multiqc_rs": 0.08
+    },
+    "expanded_rc": {
+      "04e_lorbin_rs": 0,
+      "09a_checkm2_rs": 0,
+      "09b_gtdb_place_rs": 0,
+      "09c_bakta_annot_rs": 0,
+      "09d_skani_rs": 0,
+      "09e_amr_scan_rs": 0,
+      "09f_quast_rs": 0,
+      "09g_multiqc_rs": 0
+    },
+    "expanded_meta": {
+      "n_bins": 68,
+      "checkm2_hq": 10,
+      "checkm2_mq_plus": 43
+    },
+    "expanded_total_sec": 446.729
+  },
+  "fast4": {
+    "total_wall_sec": 375.6,
+    "sum_stage_wall_sec": 370.279,
+    "peak_rss_mb": 1945.1,
+    "failed_stages": [],
+    "exit_code": 0,
+    "stage_wall_sec": {
+      "01_eukscreen": 4.793,
+      "02a_filter_1kb": 1.167,
+      "02_orfcall": 51.718,
+      "03_hmmscan": 36.086,
+      "03b_markers_json": 0.02,
+      "04a_metabat_rs": 7.929,
+      "04b_semibin_rs": 13.775,
+      "04c_comebin_rs": 189.875,
+      "04d_maxbin_rs": 23.689,
+      "05_peel_metabat_rs": 3.473,
+      "05_peel_semibin_rs": 2.399,
+      "05_peel_comebin_rs": 6.048,
+      "05_peel_maxbin_rs": 6.394,
+      "06a_binette_rs": 1.248,
+      "06b_magscot_rs": 0.574,
+      "06c_extract_bins": 2.2,
+      "07a_checkm_rs": 1.208,
+      "07b_rrna_sort_rs": 3.627,
+      "08a_mge_scan_rs": 5.307,
+      "08b_bgc_defense_rs": 1.112,
+      "08c_vizprep_rs": 7.637
+    }
+  }
+}

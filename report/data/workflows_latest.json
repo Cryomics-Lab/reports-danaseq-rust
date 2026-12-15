@@ -1,0 +1,87 @@
+{
+  "commit": "bae641e",
+  "polar16_peak_rss_mb": 1058.9,
+  "rows": [
+    {
+      "workflow": "Polar 16 MAG binning (upstream danaSeq)",
+      "dataset": "16 polar metagenomes",
+      "cpus": 32,
+      "tools": "Bakta, MetaBAT2, SemiBin2, DAS Tool, Binette, CheckM2",
+      "stage_min": 45.5,
+      "core_hours": 24.24,
+      "mags": "\u2014"
+    },
+    {
+      "workflow": "Polar 16 MAG core fast4 (danaseq-rust)",
+      "dataset": "16 polar metagenomes",
+      "cpus": 4,
+      "tools": "17 Rust tools (4 binners no VAMB, peel, consensus, QC/MGE)",
+      "stage_min": 1.5,
+      "core_hours": 0.1,
+      "mags": "\u2014"
+    },
+    {
+      "workflow": "Polar 16 MAG core default (danaseq-rust)",
+      "dataset": "16 polar metagenomes",
+      "cpus": 4,
+      "tools": "17 Rust tools (4 binners w/ VAMB, peel, consensus, QC/MGE)",
+      "stage_min": 1.8,
+      "core_hours": 0.12,
+      "mags": "224 MQ+ / 47 HQ"
+    },
+    {
+      "workflow": "Polar 16 MAG full 24-tool (danaseq-rust)",
+      "dataset": "16 polar metagenomes",
+      "cpus": 4,
+      "tools": "Core + CheckM2, GTDB-Tk r232, Bakta, AMR, QUAST, skani, MultiQC",
+      "stage_min": 5.7,
+      "core_hours": 0.38,
+      "mags": "224 MQ+ / 47 HQ"
+    },
+    {
+      "workflow": "Polar 16 assembly prep/map (upstream)",
+      "dataset": "16 polar metagenomes (non-assembler stages)",
+      "cpus": 48,
+      "tools": "Clumpify, BBDuk, BBMap, BBNorm, Tadpole, Dedupe, depths",
+      "stage_min": 10.9,
+      "core_hours": 8.68,
+      "mags": "\u2014"
+    },
+    {
+      "workflow": "Polar 16 assembly prep/map (danaseq-rust)",
+      "dataset": "16 polar metagenomes (non-assembler stages)",
+      "cpus": 8,
+      "tools": "fastqc, bbduk, bbmerge, bbnorm ecc, dedupe, strobe, samtools, covdepth, quast",
+      "stage_min": 12.7,
+      "core_hours": 1.69,
+      "mags": "\u2014"
+    },
+    {
+      "workflow": "PRJEB101482 MAG binning (upstream danaSeq)",
+      "dataset": "9-sample sea-ice co-assembly (432 Mb)",
+      "cpus": 32,
+      "tools": "Bakta, MetaBAT2, SemiBin2, DAS Tool, Binette, CheckM2",
+      "stage_min": 77.4,
+      "core_hours": 41.26,
+      "mags": "\u2014"
+    },
+    {
+      "workflow": "PRJEB101482 MAG core default (danaseq-rust)",
+      "dataset": "9-sample sea-ice co-assembly (432 Mb)",
+      "cpus": 6,
+      "tools": "17 Rust tools (4 binners w/ VAMB, peel, consensus, QC/MGE)",
+      "stage_min": 6.4,
+      "core_hours": 0.64,
+      "mags": "43 MQ+ / 10 HQ"
+    },
+    {
+      "workflow": "PRJEB101482 MAG full 25-tool (danaseq-rust)",
+      "dataset": "9-sample sea-ice co-assembly (432 Mb)",
+      "cpus": 6,
+      "tools": "Core + LorBin, CheckM2, GTDB-Tk r232, Bakta, AMR, QUAST, skani, MultiQC",
+      "stage_min": 13.8,
+      "core_hours": 1.38,
+      "mags": "43 MQ+ / 10 HQ"
+    }
+  ]
+}

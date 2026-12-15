@@ -1,12 +1,12 @@
 {
   "slug": "danaseq-rust",
   "title": "danaseq-rust: the danaSeq metagenomics pipeline rewritten in Rust",
-  "dek": "Seventy-two standalone, zero-dependency Rust programs replace the Python, Java, C, Perl and R tools behind our metagenomics pipeline — every one faster than its upstream counterpart (median 7.7× across 65 scaled, replicated pairs) while eliminating 758 conda packages across 22 environments.",
-  "summary": "We rewrote the tools behind the lab's danaSeq metagenomics pipeline as 72 zero-dependency Rust programs covering read QC, mapping, binning, quality scoring, annotation, taxonomy and ecology. The Prodigal port matches Prodigal 2.6.3 on 99.993% of genes, the CheckM2 port matches CheckM2 1.1.0 exactly on shared inputs across 388 bins, and 66 programs benchmarked side by side against live upstream tools all run faster than their originals (1.1x–4,003x, median 7.7x across 65 timed pairs on scaled warm-cache replicated workloads). All 72 crates were audited by two other AI model families and pass 1,151 release tests.",
+  "dek": "We rewrote 72 tools behind our lab's danaSeq metagenomics pipeline in standalone, zero-dependency Rust. Every timed tool runs faster than its upstream original, and the suite replaces 758 conda packages across 22 environments.",
+  "summary": "We replaced the multi-language tools behind our lab's danaSeq metagenomics pipeline with 72 standalone Rust programs built without third-party Rust packages. All 66 tools with a live upstream counterpart were benchmarked side by side on the same machine, and every timed tool ran faster than its original at a median 7.7× speedup. The Prodigal port reproduces 99.993% of Prodigal 2.6.3 genes, the CheckM2 port matches CheckM2 1.1.0 exactly on shared inputs across 388 bins, and agents from two other model families audited the full codebase.",
   "status": "draft",
   "published": null,
   "first_deployed": "2026-12-14",
-  "updated": "2026-12-15T14:55",
+  "updated": "2026-12-15T17:15",
   "authors": [
     {
       "name": "R. Eric Collins",

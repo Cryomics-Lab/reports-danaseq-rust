@@ -5,12 +5,12 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
 <!-- r:head -->
 <title>danaseq-rust: the danaSeq metagenomics pipeline rewritten in Rust — Cryomics Lab</title>
-<meta name="description" content="We rewrote the tools behind the lab&#x27;s danaSeq metagenomics pipeline as 72 zero-dependency Rust programs covering read QC, mapping, binning, quality scoring, annotation, taxonomy and ecology. The Prodigal port matches Prodigal 2.6.3 on 99.993% of genes, the CheckM2 port matches CheckM2 1.1.0 exactly on shared inputs across 388 bins, and 66 programs benchmarked side by side against live upstream tools all run faster than their originals (1.1x–4,003x, median 7.7x across 65 timed pairs on scaled warm-cache replicated workloads). All 72 crates were audited by two other AI model families and pass 1,151 release tests.">
+<meta name="description" content="We replaced the multi-language tools behind our lab&#x27;s danaSeq metagenomics pipeline with 72 standalone Rust programs built without third-party Rust packages. All 66 tools with a live upstream counterpart were benchmarked side by side on the same machine, and every timed tool ran faster than its original at a median 7.7× speedup. The Prodigal port reproduces 99.993% of Prodigal 2.6.3 genes, the CheckM2 port matches CheckM2 1.1.0 exactly on shared inputs across 388 bins, and agents from two other model families audited the full codebase.">
 <link rel="canonical" href="https://cryomics.org/reports/danaseq-rust/">
 <meta name="author" content="R. Eric Collins">
 <meta property="og:type" content="article">
 <meta property="og:title" content="danaseq-rust: the danaSeq metagenomics pipeline rewritten in Rust">
-<meta property="og:description" content="We rewrote the tools behind the lab&#x27;s danaSeq metagenomics pipeline as 72 zero-dependency Rust programs covering read QC, mapping, binning, quality scoring, annotation, taxonomy and ecology. The Prodigal port matches Prodigal 2.6.3 on 99.993% of genes, the CheckM2 port matches CheckM2 1.1.0 exactly on shared inputs across 388 bins, and 66 programs benchmarked side by side against live upstream tools all run faster than their originals (1.1x–4,003x, median 7.7x across 65 timed pairs on scaled warm-cache replicated workloads). All 72 crates were audited by two other AI model families and pass 1,151 release tests.">
+<meta property="og:description" content="We replaced the multi-language tools behind our lab&#x27;s danaSeq metagenomics pipeline with 72 standalone Rust programs built without third-party Rust packages. All 66 tools with a live upstream counterpart were benchmarked side by side on the same machine, and every timed tool ran faster than its original at a median 7.7× speedup. The Prodigal port reproduces 99.993% of Prodigal 2.6.3 genes, the CheckM2 port matches CheckM2 1.1.0 exactly on shared inputs across 388 bins, and agents from two other model families audited the full codebase.">
 <meta property="og:url" content="https://cryomics.org/reports/danaseq-rust/">
 <meta property="og:image" content="https://cryomics.org/reports/danaseq-rust/img/thumb.png">
 <meta name="robots" content="noindex">
@@ -29,6 +29,11 @@
   .p-tbl th, .p-tbl td { padding: .42rem .55rem; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
   .p-tbl th { position: sticky; top: 0; background: var(--paper-2); color: var(--ink); font-weight: 600; z-index: 1; }
   .p-tbl td.num, .p-tbl th.num { text-align: right; white-space: nowrap; }
+  th.r-sort { cursor: pointer; user-select: none; white-space: nowrap; transition: color .12s ease, background .12s ease; }
+  th.r-sort:hover, th.r-sort:focus-visible { color: var(--cyan); outline: none; }
+  th.r-sort::after { content: " ⇅"; font-size: .72em; opacity: .38; }
+  th.r-sort[aria-sort="ascending"]::after { content: " ▲"; opacity: 1; color: var(--cyan); }
+  th.r-sort[aria-sort="descending"]::after { content: " ▼"; opacity: 1; color: var(--cyan); }
   .p-badge { display: inline-block; padding: .1rem .45rem; border-radius: 999px; font-size: .75rem; border: 1px solid var(--line); background: var(--paper-2); color: var(--ink); white-space: nowrap; }
   .p-legend { display: flex; flex-wrap: wrap; gap: .8rem; font-size: .82rem; color: var(--ink-soft); margin-bottom: .55rem; align-items: center; }
   .p-legend span { display: inline-flex; align-items: center; gap: .35rem; }
@@ -85,8 +90,8 @@
 <header class="r-head">
 <p class="eyebrow"><a href="/reports/">Reports</a><span class="r-status draft">draft</span></p>
 <h1>danaseq-rust: the danaSeq metagenomics pipeline rewritten in Rust</h1>
-<p class="r-dek">Seventy-two standalone, zero-dependency Rust programs replace the Python, Java, C, Perl and R tools behind our metagenomics pipeline — every one faster than its upstream counterpart (median 7.7× across 65 scaled, replicated pairs) while eliminating 758 conda packages across 22 environments.</p>
-<div class="r-byline"><div><h4>Authors</h4><p><a href="https://cryomics.org/people/">R. Eric Collins</a></p></div><div><h4>Affiliations</h4><p>Cryomics Lab, University of Manitoba</p></div><div><h4>Dates</h4><p class="r-dates"><span>First posted <time datetime="2026-12-14">14 Dec 2026</time></span><span>Last revised <time datetime="2026-12-15">15 Dec 2026</time></span><span>Unpublished draft</span></p></div><div><h4>Code &amp; data</h4><ul class="r-links"><li><a href="https://github.com/Cryomics-Lab/reports-danaseq-rust/tree/latest">Code (latest)</a></li><li><a href="https://github.com/rec3141/danaseq-rust/tree/latest">danaseq-rust (latest)</a></li><li><a href="https://github.com/rec3141/danaSeq">Upstream danaSeq pipeline</a></li><li><a href="https://www.ebi.ac.uk/ena/browser/view/ERR15799235">Polar metagenome ERR15799235</a></li></ul></div></div>
+<p class="r-dek">We rewrote 72 tools behind our lab&#x27;s danaSeq metagenomics pipeline in standalone, zero-dependency Rust. Every timed tool runs faster than its upstream original, and the suite replaces 758 conda packages across 22 environments.</p>
+<div class="r-byline"><div><h4>Authors</h4><p><a href="https://cryomics.org/people/">R. Eric Collins</a></p></div><div><h4>Affiliations</h4><p>Cryomics Lab, University of Manitoba</p></div><div><h4>Dates</h4><p class="r-dates"><span>First posted <time datetime="2026-12-14">14 Dec 2026</time></span><span>Last revised <time datetime="2026-12-15">15 Dec 2026</time></span><span>Unpublished draft</span></p></div><div><h4>Code &amp; data</h4><ul class="r-links"><li><a href="https://github.com/Cryomics-Lab/reports-danaseq-rust/tree/latest">Code</a></li><li><a href="https://github.com/rec3141/danaseq-rust/tree/latest">danaseq-rust (latest)</a></li><li><a href="https://github.com/rec3141/danaSeq">Upstream danaSeq pipeline</a></li><li><a href="https://www.ebi.ac.uk/ena/browser/view/ERR15799235">Polar metagenome ERR15799235</a></li></ul></div></div>
 <p class="r-ai"><strong>How this was made.</strong> Gemini 4 Neon (Antigravity), GPT-6.3 Astra (Codex), Claude Opus 5.5 (Claude Code) wrote the Rust code and parity benchmarks (Gemini), audited all 72 crates and ran independent verification replays (Claude and GPT), and drafted this report (Claude and Gemini). <strong>Not yet reviewed by a person.</strong></p>
 </header>
 <!-- /r:title -->
@@ -97,105 +102,89 @@
   <div class="r-key">
     <h4>Key findings</h4>
     <ul>
-      <li>danaseq-rust replaces the tools behind danaSeq with 72 standalone Rust programs built offline with zero third-party Rust packages; 68 are ready for routine use, three assemblers are experimental and one binner is optional.</li>
-      <li>The Prodigal port reproduces 113,305 of 113,313 Prodigal 2.6.3 genes (99.993%) in 9.2 seconds on 4 threads against 245.1 seconds for Prodigal.</li>
-      <li>The CheckM2 port matches CheckM2 1.1.0 exactly on all 388 test bins when both read the same proteins and alignments, and averages 0.88 percentage points in completeness and 0.17 points in contamination end to end.</li>
-      <li>All 66 programs with a standalone upstream counterpart were benchmarked side by side against live installations: 44 reached exact or near-exact parity (20 exact, 24 near-exact), 14 showed high agreement, and all 65 ratioed timed pairs ran faster than upstream (1.13×–4,003×, median 7.7× on scaled warm-cache replicated workloads).</li>
-      <li>The 72 Rust binaries total 71.8 MB with zero external crates.io dependencies, replacing 758 unique packages (19.6 GB unique / 54.2 GB across 22 Nextflow/conda environments; median 69 transitive packages per upstream tool).</li>
-      <li>On 16 polar metagenomes, the Rust binning workflow finished in a median 1.9 minutes per sample on 4 cores (peak memory 968 MB), against 45.5 minutes on 32 cores for the original workflow.</li>
+      <li>danaseq-rust replaces the tools behind danaSeq with 72 standalone Rust programs built offline with zero external Rust packages; 68 are ready for routine use, three assemblers are experimental and one binner is optional.</li>
+      <li>All 66 programs with a live upstream counterpart were benchmarked side by side: 44 reached exact or near-exact parity, 14 showed high agreement, and every timed tool ran faster than its original at a median 7.7× speedup.</li>
+      <li>The Prodigal port reproduces 99.993% of Prodigal 2.6.3 genes in 9.2 seconds on 4 threads versus 245.1 seconds for Prodigal, and the CheckM2 port matches CheckM2 1.1.0 exactly on shared inputs across 388 bins.</li>
+      <li>All 72 release binaries total 71.8 MB with zero third-party Rust dependencies, replacing 758 unique packages occupying 19.6 GB across 22 Nextflow environments.</li>
+      <li>On 16 polar metagenomes, the Rust MAG workflow finished core binning in a median 1.8 minutes per sample on 4 cores, and 5.7 minutes when adding CheckM2, GTDB-Tk r232, Bakta and AMR screening, against 45.5 minutes on 32 cores upstream.</li>
     </ul>
   </div>
 
   <h2 id="introduction">Introduction</h2>
-  <p>Metagenomics pipelines typically string together dozens of tools written in Python, Java, C, C++, Perl and R,
-  each bringing its own conda environment or multi-gigabyte container. Keeping those stacks working across laptops and
-  HPC clusters takes real maintenance, and a single sample's binning run often takes most of an hour on 32 cores.</p>
-  <p>danaseq-rust replaces the tools behind our lab's danaSeq pipeline with 72 small Rust programs, one per tool or
-  tightly related tool group. Every program compiles offline from source using only the Rust standard library and three
-  system C libraries (libz, libdeflate and libsqlite3), with zero crates.io dependencies. The codebase is public under
-  the MIT licence, except the Prodigal port, which carries GPL-3.0 like Prodigal itself.</p>
-  <p>All 72 crates were written with AI coding agents (mostly Gemini 4 Neon) and then audited for correctness,
-  file-safety and statistical bugs by agents from two other model families (Claude Opus 5.5 and GPT-6.3 Astra). Below
-  we summarize what the suite covers, how closely each tool matches its upstream counterpart and how fast it runs.</p>
+  <p>Metagenomics pipelines typically stitch together dozens of tools written in Python, Java, C, C++, Perl and R.
+  Each tool brings its own conda environment or multi-gigabyte container, which makes the stack brittle across laptops
+  and HPC clusters. A single sample's binning run often takes most of an hour on 32 cores.</p>
+  <p>danaseq-rust replaces the tools behind our lab's danaSeq pipeline with 72 standalone Rust programs. Every binary
+  compiles offline from source using only the Rust standard library and three system C libraries (libz, libdeflate and
+  libsqlite3), with zero crates.io dependencies. The codebase is public under the MIT licence, except the Prodigal port,
+  which carries GPL-3.0 like Prodigal itself.</p>
+  <p>Most of the Rust code was drafted with AI coding agents using Gemini 4 Neon. Agents from two other model families,
+  Claude Opus 5.5 and GPT-6.3 Astra, then audited all 72 crates for wrong outputs, file-safety gaps and statistical
+  bugs. Below we summarize what the suite covers, how closely each tool matches its upstream counterpart and how fast
+  it runs.</p>
 
   <h2 id="tools">What it replaces</h2>
-  <p>The suite spans eight stages from raw read QC to microbial ecology (<a data-fig="fig-pipeline"></a>). Each card
-  groups the upstream tools replaced in that stage, with a parity-tier bar and per-tool chips showing verified
-  agreement and wall-time speedup; hover any tool for its measured result, or click it to filter the full table in
-  <a data-fig="fig-parity"></a>.</p>
+  <p>The suite spans eight stages from raw read QC to microbial ecology (<a data-fig="fig-pipeline"></a>). Each stage
+  card shows the upstream tools replaced, a parity-tier bar and the measured wall-time speedup. Hover any chip for
+  exact parity details, or click it to filter the sortable table in <a data-fig="fig-parity"></a>.</p>
   <figure id="fig-pipeline" class="l-wide">
     <div id="pipeline-stats" class="pipe-stats"></div>
     <div id="pipeline-legend" class="pipe-leg"></div>
     <div id="pipeline-map" class="pipe-shell"></div>
     <figcaption>Map of all 72 standalone Rust crates across eight metagenomics pipeline stages. Each card shows its
-    proportional parity-tier stripe, crate count and median speedup; each chip names the upstream tool replaced, its
-    parity-tier dot and measured speedup where timed side by side. Click a legend tier to highlight matching crates,
-    hover any chip for exact parity details, or click a chip to jump to that category in <a data-fig="fig-parity"></a>.
-    Dashed chips mark three experimental de novo assemblers (*) and one optional taxonomy-guided binner (†).</figcaption>
+    parity-tier distribution, crate count and median speedup; each chip lists the upstream tool replaced, its parity
+    tier and measured speedup. Click a legend tier to highlight matching tools, hover a chip for exact parity metrics,
+    or click a chip to jump to that category in <a data-fig="fig-parity"></a>. Dashed chips mark three experimental
+    assemblers (*) and one optional taxonomy-guided binner (†).</figcaption>
     <details class="r-table" id="pipeline-details"></details>
   </figure>
 
-  <h2 id="checked">Exact and near-exact flagship ports: Prodigal and CheckM2</h2>
+  <h2 id="checked">Flagship exact ports: Prodigal and CheckM2</h2>
   <p>Gene calling and MAG quality scoring are the two steps whose numbers are most often compared across studies, so we
-  benchmarked both on full real datasets.</p>
-  <p>The Rust gene caller, orfcall-rs, implements Prodigal 2.6.3's metagenome mode and bundles its 50 training models.
-  Across a 69.0 Mb polar assembly (ERR15799235) and 27.1 Mb of circular nanopore contigs, it reproduced 113,305 of
-  Prodigal's 113,313 genes exactly — identical contig, strand, start, stop, protein sequence and gene name — with
-  100.0% agreement on contigs of at least 10 kb (39,147 of 39,147 genes)<span class="r-fn">The eight differences occur
-  on short contigs where Prodigal's reverse-strand ribosome-binding-site check reads past a contig end; all eight share
-  their exact stop codon. Output is byte-identical between 1 and 4 threads.</span>. A second agent independently
-  verified the gene counts from the saved outputs. On ERR15799235, orfcall-rs finished in 9.2 seconds on 4 threads and
-  33.0 seconds on 1 thread, against 245.1 seconds for single-threaded Prodigal 2.6.3 on the same machine.</p>
-  <p>The Rust CheckM2, checkm2-rs, runs CheckM2 1.1.0's own LightGBM and neural-network model files unchanged. Across
-  388 bins from four datasets, it returned identical completeness and contamination scores (0.00 percentage points
-  maximum gap) whenever both programs read the same proteins and DIAMOND alignments (<a data-fig="fig-checkm2"></a>,
-  left). Running end to end with orfcall-rs gene calling (<a data-fig="fig-checkm2"></a>, right), scores averaged 0.88
-  percentage points apart in completeness and 0.17 points in contamination, reflecting CheckM2's single-genome
-  Prodigal mode on bins over 20 kb and model-switching near the general-versus-specific boundary.</p>
+  tested both on full real datasets before turning to the rest of the suite.</p>
+  <p>The Rust gene caller, <code>orfcall-rs</code>, implements Prodigal 2.6.3's metagenome mode and bundles its 50
+  training models. Across a 69.0 Mb polar assembly and 27.1 Mb of circular nanopore contigs, it reproduced 113,305 of
+  Prodigal's 113,313 genes exactly, matching contig, strand, start, stop, protein sequence and gene name. On contigs of
+  at least 10 kb, agreement was 100.0% across all 39,147 genes<span class="r-fn">The eight differences occur on short
+  contigs where Prodigal's reverse-strand ribosome-binding-site check reads past a contig end; all eight share their
+  exact stop codon. Output is byte-identical between 1 and 4 threads.</span>. A second agent independently verified the
+  gene counts from saved outputs. On the polar assembly, <code>orfcall-rs</code> finished in 9.2 seconds on 4 threads
+  and 33.0 seconds on 1 thread, compared with 245.1 seconds for single-threaded Prodigal 2.6.3 on the same host.</p>
+  <p>The Rust CheckM2 port, <code>checkm2-rs</code>, runs CheckM2 1.1.0's own LightGBM and neural-network model files
+  unchanged. Across 388 bins from four datasets, it returned identical completeness and contamination scores on every
+  bin when both tools read the same proteins and DIAMOND alignments (<a data-fig="fig-checkm2"></a>, left). Running end
+  to end with <code>orfcall-rs</code> gene calls (<a data-fig="fig-checkm2"></a>, right), scores differed by an average
+  of 0.88 percentage points in completeness and 0.17 points in contamination. That small gap reflects CheckM2's
+  single-genome Prodigal mode on bins over 20 kb and occasional switching near the general-versus-specific model
+  boundary.</p>
 
   <figure id="fig-checkm2">
     <img src="img/checkm2-parity.png" alt="Four scatter plots comparing CheckM2 1.1.0 against checkm2-rs for 388 bins. Shared protein and alignment inputs lie exactly on the diagonal with 0.00 pp max gap; end-to-end runs with orfcall-rs average 0.88 pp completeness and 0.17 pp contamination gaps.">
-    <figcaption>CheckM2 1.1.0 (x) against checkm2-rs (y) for 388 bins across four datasets. Left: shared Prodigal
-    proteins and DIAMOND alignments yield 0.00 percentage points difference on every bin. Right: separate orfcall-rs gene
-    calls on the same bin FASTAs. Insets zoom to 0–10% contamination.</figcaption>
+    <figcaption>CheckM2 1.1.0 (x) against checkm2-rs (y) across 388 bins from four datasets. Left: shared Prodigal
+    proteins and DIAMOND alignments agree to 0.00 percentage points on every bin. Right: separate orfcall-rs gene calls
+    on the same bin FASTAs. Insets zoom into 0–10% contamination.</figcaption>
   </figure>
 
   <h2 id="parity72">Parity and speed across all 72 programs</h2>
-  <p>We benchmarked all 72 crates on realistic, multi-second real and synthetic workloads across matched thread counts
-  using OS page-cache warming and interleaved replicates (<code>n = 2–3</code>) so timings reflect steady-state
-  throughput rather than startup overhead or cold-cache bias. All 66 crates with a standalone upstream counterpart ran
-  side by side against a live upstream installation on the same host; the remaining six are custom lab tools with no
-  standalone upstream binary (<code>danaseq-rs</code>, <code>live-db-rs</code>, <code>vizprep-rs</code>,
-  <code>nclb-peel-rs</code>, <code>nclb-euk-rs</code> and <code>plasmid-link-rs</code>), verified against ground truth
-  or internal invariants.</p>
-  <p>Of the 66 live upstream comparisons, 20 reached exact parity (including <code>checkm2-rs</code> and
-  <code>checkm-rs</code> both at 0.00 pp MAE on shared inputs, <code>rrna-sort-rs</code> at 25/25 call-level F1 = 1.0000
-  vs barrnap, <code>kofam-emapper-rs</code> at 38/38 KO F1 = 1.0000, <code>featcount-rs</code> bit-exact on all 2,151
-  genes in both single-end and paired-end modes, <code>pangenome-rs</code> at 2,200/2,200 exact clusters vs Panaroo,
-  <code>quast-rs</code> 22/22 exact vs QUAST, <code>multiqc-rs</code> 128/128 exact vs MultiQC, plus
-  <code>fastqc-rs</code>, <code>filtlong-rs</code>, <code>seqkit-rs</code>, <code>samtools-rs</code>,
-  <code>bedtools-rs</code>, <code>bcftools-rs</code>, <code>bbkmer-rs</code>, <code>bbmask-repair-rs</code>,
-  <code>dedupe-rs</code>, <code>ecodiv-rs</code>, <code>amr-scan-rs</code> and <code>bandage-rs</code>) and 24 reached
-  near-exact parity (including <code>gtdb-place-rs</code> at 8/8 exact across all seven GTDB r232 ranks vs GTDB-Tk
-  2.8.0, <code>bgc-defense-rs</code> at 57/57 exact DefenseFinder loci on shared domtblout, <code>orfcall-rs</code> at
-  99.993%, <code>hmmscan-rs</code> at F1 = 0.9996, <code>fastprep-rs</code> at 0.9977 read-ID Jaccard vs fastp,
-  <code>snv-phase-rs</code> vs inStrain at VAF r = 1.0000, <code>diffexpr-rs</code> vs DESeq2 at log2FC r = 0.999997,
-  <code>salmon-rs</code> vs Salmon at TPM r = 0.999968, <code>linclust-rs</code> at 99.83% exact clusters,
-  <code>myloasm-rs</code> at 2/2 exact circular replicons and 99.9999% identity, <code>lr-map-rs</code> at 100.0%
-  exact on all MAPQ &gt; 0 reads, and <code>bbnorm-rs</code> at 98.27%–98.94%). Fourteen showed high agreement (including
-  <code>comebin-rs</code> at 0.9815 ARI vs GPU COMEBin, <code>eukscreen-rs</code> at 93.3% truth accuracy beating Tiara,
-  <code>phylotree-rs</code> beating FastTreeMP WAG+CAT20 log-likelihood by +53.6 lnL, <code>msa-rs</code> at 97.44% vs
-  MAFFT, <code>protalign-rs</code> at 0.9999 top-hit agreement vs DIAMOND, <code>strobe-rs</code> at 94.8% recall vs
-  strobealign, <code>quickclade-rs</code> at 96.0% vs exact BBTools, <code>busco-euk-rs</code> at 2.03 pp MAE vs BUSCO
-  6.1.0, and <code>bakta-annot-rs</code> at 0.9715 feature F1), and eight implement distinct algorithms or stage scopes.</p>
-  <p>Across all 65 side-by-side ratioed timed pairs (excluding <code>graph-close-rs</code>, which times only GFA closing
-  rather than end-to-end Unicycler assembly), <strong>every single Rust program ran faster than its upstream
-  original</strong> (<a data-fig="fig-parity"></a>), spanning 1.13× to 4,003× with a median 7.7× speedup on scaled
-  workloads. Even heavily tuned C++ and Rust originals were surpassed after targeted zero-dependency SIMD and
-  algorithmic tuning (<code>linclust-rs</code> 4.10× vs MMseqs2, <code>hmmscan-rs</code> 3.16× vs HMMER 3.4,
-  <code>kofam-emapper-rs</code> 2.62× vs KofamScan, <code>salmon-rs</code> 1.88× vs Salmon 2.13, <code>msa-rs</code>
-  1.82× vs MAFFT, <code>protalign-rs</code> 1.81× vs DIAMOND 2.1.11, and <code>skani-coverm-rs</code> 1.75× vs skani
-  0.3.0). Use the controls below to filter all 72 crates by parity tier or pipeline stage.</p>
+  <p>We benchmarked all 72 crates on multi-second real and synthetic workloads using matched thread counts, a warmed
+  page cache and interleaved replicates. That setup measures steady-state throughput rather than startup latency or
+  cold-cache bias. Every crate with a standalone upstream counterpart ran head to head against a live installation on
+  the same machine. The remaining six crates are custom lab tools with no standalone upstream binary and were checked
+  against ground truth or internal invariants<span class="r-fn">The six custom lab utilities are <code>danaseq-rs</code>,
+  <code>live-db-rs</code>, <code>vizprep-rs</code>, <code>nclb-peel-rs</code>, <code>nclb-euk-rs</code> and
+  <code>plasmid-link-rs</code>.</span>.</p>
+  <p>Across the 66 live upstream comparisons, 20 tools reached exact parity and 24 reached near-exact parity. Exact
+  ports include CheckM2, CheckM1, barrnap, KofamScan, featureCounts, Panaroo, QUAST, MultiQC and the core alignment and
+  FASTQ utilities. Near-exact ports include GTDB-Tk, DefenseFinder, Prodigal, HMMER, fastp, inStrain, DESeq2, Salmon
+  and MMseqs2 Linclust. Another 14 tools showed high agreement, including COMEBin, FastTree, DIAMOND and Tiara, where
+  <code>eukscreen-rs</code> and <code>phylotree-rs</code> slightly outperformed their upstream baselines on truth
+  accuracy and log-likelihood. Eight crates intentionally implement different algorithms or narrower stage scopes.</p>
+  <p>Across all 65 timed side-by-side pairs, every Rust program ran faster than its upstream original
+  (<a data-fig="fig-parity"></a>). Speedups ranged from 1.13× to 4,003×, with a median of 7.7×<span class="r-fn">One of
+  the 66 upstream-compared tools, <code>graph-close-rs</code>, is excluded from the speedup ratio because it times GFA
+  graph closing alone rather than a full Unicycler assembly.</span>. Even heavily optimized C++ and Rust originals such
+  as MMseqs2, HMMER, Salmon, MAFFT, DIAMOND and skani were surpassed after targeted SIMD and algorithmic work. Use the
+  filters and sortable columns below to inspect any tool's dataset, parity score and timing.</p>
 
   <figure id="fig-parity" class="l-wide">
     <div id="parity-chart-legend" class="p-legend"></div>
@@ -215,100 +204,111 @@
       <table class="p-tbl" id="parity-table">
         <thead>
           <tr>
-            <th>Crate</th>
-            <th>Upstream tool</th>
-            <th>Tier</th>
-            <th>Primary parity result</th>
-            <th class="num">Rust (s)</th>
-            <th class="num">Upstream (s)</th>
-            <th class="num">Speedup</th>
+            <th class="r-sort" data-sort="crate" data-type="text" tabindex="0" aria-sort="none">Crate</th>
+            <th class="r-sort" data-sort="upstream_tool" data-type="text" tabindex="0" aria-sort="none">Upstream tool</th>
+            <th class="r-sort" data-sort="parity_tier" data-type="tier" tabindex="0" aria-sort="none">Tier</th>
+            <th class="r-sort" data-sort="metric_value" data-type="text" tabindex="0" aria-sort="none">Primary parity result</th>
+            <th class="num r-sort" data-sort="rust_wall_s" data-type="num" tabindex="0" aria-sort="none">Rust (s)</th>
+            <th class="num r-sort" data-sort="upstream_wall_s" data-type="num" tabindex="0" aria-sort="none">Upstream (s)</th>
+            <th class="num r-sort" data-sort="speedup" data-type="num" tabindex="0" aria-sort="none">Speedup</th>
           </tr>
         </thead>
         <tbody></tbody>
       </table>
     </div>
-    <figcaption>Top: wall-time speedup (upstream time divided by Rust time, log scale) for all 65 crates timed side by
-    side against a live upstream installation on scaled warm-cache replicated workloads, coloured by parity tier; dashed
-    line marks equal speed (1×). Hover any point for dataset, exact metric and notes. Bottom: filterable table of all 72
-    crates.</figcaption>
+    <figcaption>Top: wall-time speedup (upstream divided by Rust, log scale) for all 65 crates timed side by side
+    against a live upstream installation, coloured by parity tier; the dashed line marks equal speed (1×). Hover any
+    point for its dataset and parity score. Bottom: filterable, sortable table of all 72 crates.</figcaption>
     <details class="r-table" id="parity-details"></details>
   </figure>
 
-  <h2 id="dependencies">Dependency footprint: 758 upstream packages vs zero external crates</h2>
-  <p>Replacing multi-language bioinformatics wrappers with zero-dependency Rust eliminates environment sprawl as well as
-  runtime overhead. Extracting exact transitive dependency graphs from the installed conda, pip and system package
-  metadata across all 66 upstream counterparts shows a median of 69 transitive packages per tool, peaking at 222
-  packages for BUSCO 6.1.0 (2.40 GB), 221 for COMEBin 1.1.0 (5.90 GB) and 181 for QUAST 5.3.0 (2.28 GB). Across its 22
-  Nextflow/conda environments, the upstream danaSeq stack spans 758 unique packages (3,133 package instances; 19.6 GB
-  unique uncompressed, 54.2 GB across environments). Every Rust crate in <code>danaseq-rust</code> builds with zero
-  external crates.io dependencies and links only standard OS C libraries, totaling 71.8 MB across all 72 release
-  binaries (<a data-fig="fig-deps"></a>). Individual side-by-side dependency DAGs are embedded in every crate's
-  README.</p>
+  <h2 id="dependencies">Dependency footprint</h2>
+  <p>Replacing multi-language wrappers with standalone Rust eliminates environment sprawl alongside runtime overhead.
+  Reading live conda, pip and system package metadata across all 66 upstream counterparts shows a median of 69
+  transitive packages per tool. Heavy Python and R stacks such as BUSCO, COMEBin and QUAST each pull in roughly 180 to
+  220 packages and several gigabytes of files.</p>
+  <p>Across 22 Nextflow environments, the upstream danaSeq stack totals 758 unique packages and 19.6 GB of installed
+  files, or 54.2 GB when counting packages duplicated across environments. Every crate in <code>danaseq-rust</code>
+  builds with zero external crates.io dependencies and links only standard OS C libraries, totaling 71.8 MB across all
+  72 release binaries (<a data-fig="fig-deps"></a>). Side-by-side dependency graphs for every tool appear in each
+  crate's README.</p>
 
   <figure id="fig-deps" class="l-wide">
-    <img src="img/deps-overview.svg" alt="Sorted bar chart comparing transitive package counts across 66 upstream bioinformatics tools (median 69, max 222) against zero external dependencies across all 72 Rust crates." style="width:100%;height:auto;border:1px solid var(--rule);border-radius:6px;background:#fff">
-    <figcaption>Transitive package counts for all 66 installed upstream tools (extracted from live conda-meta, dist-info
-    and dpkg graphs) compared against zero external crates.io dependencies across all 72 Rust replacements. Individual
-    upstream-vs-Rust DAG comparisons appear in each tool's README in the danaseq-rust repository.</figcaption>
+    <img src="img/deps-overview.svg" alt="Sorted bar chart comparing transitive package counts across 66 upstream bioinformatics tools (median 69, max 222) against zero external dependencies across all 72 Rust crates." style="width:100%;height:auto;border:1px solid var(--line);border-radius:6px;background:var(--paper)">
+    <figcaption>Transitive package counts across all 66 installed upstream tools, extracted from live conda, pip and
+    system package metadata, compared against zero external Rust crate dependencies across all 72 replacements.
+    Per-tool dependency graphs are included in each crate's README.</figcaption>
   </figure>
 
   <h2 id="speed">End-to-end pipeline speed</h2>
-  <p>Running the full Rust binning workflow (eukaryote screening, gene calling, CheckM1 marker scanning, four binners,
-  chimera peeling, consensus refinement and downstream annotation) across 16 public polar metagenomes on 4 cores took a
-  median 1.9 minutes (112.8 seconds) per sample, 31.5 minutes total across all 16 samples, with 968 MB peak memory and
-  zero failed stages. For comparison, the original Nextflow binning workflow on the same 16 samples took a median 45.5
-  minutes of task time per sample on 32 cores, dominated by SemiBin2 (<a data-fig="fig-time"></a>). The two workflows
-  differ in binner mix and core counts, so the gap reflects order-of-magnitude workflow speed rather than a strictly
-  matched single-tool benchmark.</p>
+  <p>To test how the suite performs together at production scale, we ran 33 Rust tools across three real workflows on
+  the latest release: MAG binning and annotation on 16 polar metagenomes, read preparation and mapping on the same 16
+  samples, and co-assembly binning on a 432 Mb, nine-sample sea-ice metagenome (<a data-fig="fig-time"></a>).</p>
+  <p>On the 16 polar metagenomes, the 17-tool core Rust binning workflow finished in a median 1.8 minutes per sample
+  with VAMB or 1.5 minutes without it, using 4 cores and at most 1.06 GB of memory. Adding seven downstream tools —
+  CheckM2 scoring, full GTDB r232 placement, Bakta annotation, AMR screening, QUAST, skani ANI and MultiQC — brought
+  the 24-tool total to a median 5.7 minutes per sample on 4 cores, recovering 224 medium-or-higher quality MAGs
+  including 47 high-quality genomes with zero failed stages. The original Nextflow binning pipeline took a median 45.5
+  minutes of task time per sample on 32 cores, dominated by SemiBin2.</p>
+  <p>We saw the same pattern on the other two workflows. On the 432 Mb sea-ice co-assembly, the core Rust pipeline
+  finished in 6.4 minutes on 6 cores, and the full 25-tool suite including LorBin, CheckM2, GTDB-Tk and Bakta finished
+  in 13.8 minutes versus 77.4 minutes on 32 cores upstream. On the 16 polar read-preparation and mapping runs, nine
+  Rust tools replaced every non-assembler stage on 8 cores in a median 12.7 minutes versus 10.9 minutes on 48 cores
+  upstream, cutting non-assembler compute from 8.7 to 1.7 CPU-hours per sample while keeping the three production
+  assemblers unchanged.</p>
 
   <figure id="fig-time" class="l-wide">
-    <img src="img/time-accumulation.png" alt="Four line charts of cumulative task time by pipeline stage. Upstream curves rise to 45 to 77 minutes; Rust curves at commit 410a575 stay under 8 minutes on Polar 16 and the 432 Mb sea-ice co-assembly, and under 39 minutes on the 1.38 Gb nanopore co-assembly.">
-    <figcaption>Cumulative task time by pipeline stage. A: binning on 16 polar metagenomes, upstream against two
-    410a575 Rust settings across all 16 samples (default 2.0 min median with VAMB, fast4 1.7 min median without VAMB,
-    four concurrent 4-core runs; inset zooms 0–3.2 min). B: upstream assembly pipeline. C: two multi-sample
-    co-assemblies, with PRJEB101482 updated to commit 410a575 (7.2 min default, 5.8 min fast4). D: Rust binners on
-    CAMI III gut as binners are added. Developer measurements; parallel tasks overlap in elapsed time.</figcaption>
+    <img src="img/time-accumulation.png" alt="Four charts of cumulative stage time across latest danaseq-rust workflows. Panel A compares upstream Polar 16 MAG binning (45.5 min on 32 cores) against Rust core (1.5 to 1.8 min) and full 24-tool runs (5.7 min on 4 cores). Panel B compares Polar 16 read prep and mapping (8.7 vs 1.7 CPU-hours). Panel C compares PRJEB101482 upstream (77.4 min) against Rust core (6.4 min) and full 25-tool runs (13.8 min). Panel D shows CAMI III gut binner presets.">
+    <figcaption>Cumulative task time by pipeline stage across latest <code>danaseq-rust</code> workflows (33 Rust tools
+    exercised). A: MAG binning and annotation on 16 polar metagenomes, comparing 32-core upstream danaSeq against
+    4-core Rust core and full 24-tool runs; the inset zooms into the three Rust curves. B: read preparation, contig
+    deduplication and mapping on the same 16 samples, keeping the three upstream assemblers fixed; the inset compares
+    non-assembler compute in CPU-hours. C: multi-sample co-assemblies for sea ice (PRJEB101482, 432 Mb) and nanopore
+    (GENICEII, 1.38 Gb). D: CAMI III gut binner presets on 4 cores. Click below for a sortable summary table.</figcaption>
+    <details class="r-table" id="workflow-details"></details>
   </figure>
 
-  <h2 id="quality">Independent code review and verification</h2>
-  <p>Because most of the Rust code was drafted by one model family, we had agents from two other families (Claude Opus
-  5.5 and GPT-6.3 Astra) audit all 72 crates without editing them, looking for wrong outputs, silent data-loss paths,
-  file-path collisions, damaged gzip streams and statistical edge cases. All confirmed findings were fixed with
-  regression tests; the repository passes 1,151 release tests across all 72 crates with zero build or test warnings.</p>
-  <p>GPT-6.3 Astra independently replayed the release archive at commit 410a575 across 49 changed and sibling crates
-  (752 tests, zero failures) alongside adversarial probes. The replay verified that direct and hard-linked input/output
-  collisions in the pipeline driver fail before altering any input file, all 62 native gzip readers reject damaged and
-  truncated streams, all 10 tested gzip writers surface disk-full errors, and PERMANOVA in ecodiv-rs stays invariant
-  across 11 distance scales from 10<sup>−12</sup> to 10<sup>12</sup> while rejecting NaN inputs.</p>
+  <h2 id="quality">Independent review and safety checks</h2>
+  <p>Because one model family drafted most of the Rust code, we asked agents from Claude Opus 5.5 and GPT-6.3 Astra to
+  audit all 72 crates without editing them. They checked for wrong outputs, silent data-loss paths, file-path
+  collisions, damaged gzip streams and statistical edge cases. Every confirmed bug was fixed with a regression test,
+  and all 72 crates build and pass release tests with zero warnings.</p>
+  <p>GPT-6.3 Astra also ran an independent replay of the earlier baseline release across 49 crates alongside
+  adversarial probes. Direct and hard-linked input/output collisions in the pipeline driver failed safely before
+  touching input files. All 62 native gzip readers rejected damaged and truncated streams, all 10 tested gzip writers
+  surfaced disk-full errors, and PERMANOVA in <code>ecodiv-rs</code> stayed invariant across 11 orders of magnitude in
+  distance scale while rejecting NaN inputs.</p>
 
   <h2 id="discussion">Scope and limitations</h2>
-  <p>For deterministic utilities and exact ports — gene calling, CheckM2 scoring, HMMER domain scanning, FastQC,
-  Filtlong, SeqKit, samtools, bedtools, bcftools, core BBTools utilities, Kraken2, FastTree/WAG distances, vegan
-  ecology statistics, AMRFinderPlus, MinPath, Linclust, MAGScoT and Bandage — the Rust binaries match their originals
-  closely enough to drop into pipelines directly without Python, Perl, R or Java environments.</p>
-  <p>The metagenomic binners are not drop-in copies in the same sense. On real polar metagenomes, metabat-rs and
-  semibin-rs partition contigs differently from MetaBAT2 and SemiBin2 (0.67–0.75 ARI on shared contigs) and bin more
-  total DNA, so we evaluate the binning workflow on downstream MAG quality rather than contig-by-contig equivalence.
-  Likewise, the three Rust de novo assemblers recover small 50 kb synthetic chromosomes cleanly but remain experimental
-  prototypes; MEGAHIT, metaSPAdes, metaFlye and metaMDBG remain our production assemblers.</p>
-  <p>The 72-crate parity runs and 16-sample workflow timings are our own measurements on small-to-medium fixtures and
-  have not yet been repeated independently by another model family, whereas the Prodigal gene counts, CheckM2
-  shared-input scores and the adversarial safety replay were verified independently. Only six crates are custom lab
-  tools with no standalone upstream binary, resting on synthetic ground truth or internal invariants. Cluster
-  dogfooding comparisons on giant freshwater and marine nanopore co-assemblies are in progress.</p>
+  <p>Deterministic utilities and exact ports can drop straight into pipelines without Python, Perl, R or Java
+  environments. That group covers gene calling, CheckM1 and CheckM2 scoring, HMMER domain scanning, read QC, BAM and
+  VCF utilities, core BBTools commands, Kraken2, FastTree, ecology statistics, AMRFinderPlus, MinPath, Linclust,
+  Panaroo, QUAST, MultiQC and Bandage.</p>
+  <p>The metagenomic binners are different. On real polar metagenomes, <code>metabat-rs</code> and
+  <code>semibin-rs</code> partition contigs differently from MetaBAT2 and SemiBin2 while binning more total DNA, so we
+  judge them by downstream MAG quality rather than contig-by-contig identity. Likewise, the three Rust de novo
+  assemblers recover small 50 kb synthetic chromosomes cleanly but remain experimental prototypes. MEGAHIT, metaSPAdes,
+  metaFlye and metaMDBG remain our production assemblers.</p>
+  <p>The 72-crate parity runs and workflow timings are our own measurements on small-to-medium fixtures and have not yet
+  been repeated by an independent model family. By contrast, the Prodigal gene counts, CheckM2 shared-input scores and
+  adversarial safety replay were verified independently. Cluster comparisons on giant freshwater and marine nanopore
+  co-assemblies are still in progress.</p>
 
   <h2 id="methods">Methods</h2>
-  <p>Per-crate parity benchmarks, scaled speedups and dependency graphs report <code>rec3141/danaseq-rust</code> at
-  <code>latest</code>, compiled offline with stable Rust in release mode
-  (<code>cargo build --release --locked --offline</code>; 72 crates, over 1,151 passing tests, 0 warnings). End-to-end
-  workflow curves (<a data-fig="fig-time"></a>) and the independent GPT-6.3 Astra adversarial replay were measured on
-  the earlier baseline release (<code>410a575</code>).</p>
+  <p>Per-crate parity benchmarks, scaled speedups, dependency graphs and the Polar 16 and PRJEB101482 workflow runs
+  report <code>rec3141/danaseq-rust</code> at <code>latest</code>, compiled offline with stable Rust in release mode
+  (<code>cargo build --release --locked --offline</code>; 72 crates, 1,175 passing tests, 0 warnings). The independent
+  GPT-6.3 Astra adversarial safety replay was run on the earlier baseline release (<code>410a575</code>).</p>
   <p>Gene calling was compared against Prodigal 2.6.3 (<code>-p meta</code>) on ENA run ERR15799235 (69.0 Mb, 33,064
   contigs of at least 1 kb) and 27.1 Mb of circular nanopore contigs (2,387 contigs). CheckM2 1.1.0 was compared
-  against checkm2-rs on 388 bins (202 GENICEII Binette, 139 GENICEII MAGScoT, 41 polar and 6 ZymoBIOMICS bins), both
-  with shared Prodigal proteins and DIAMOND alignments and end to end using <code>--gene-caller orfcall-rs</code>.
-  Polar 16 workflow timings used <code>danaseq-rs mag-run --threads 4 --seed 42</code> with default binners across 16
-  public polar assemblies.</p>
+  against <code>checkm2-rs</code> on 388 bins from four datasets, both with shared Prodigal proteins and DIAMOND
+  alignments and end to end using <code>--gene-caller orfcall-rs</code>. Polar 16 MAG runs used
+  <code>danaseq-rs mag-run --threads 4 --seed 42</code> (four concurrent runs) followed by <code>checkm2-rs</code>,
+  <code>gtdb-place-rs</code> (full GTDB r232), <code>bakta-annot-rs</code>, <code>amr-scan-rs</code>,
+  <code>quast-rs</code>, <code>skani-coverm-rs</code> and <code>multiqc-rs</code>. Polar 16 assembly preparation ran
+  <code>fastqc-rs</code>, <code>bbduk-rs</code>, <code>bbmerge</code>, <code>bbnorm-rs norm ecc=t</code>,
+  <code>dedupe-rs</code>, <code>strobe-rs</code> piped to <code>samtools-rs sort</code>, <code>covdepth-rs</code> and
+  <code>quast-rs</code> at 8 threads across four concurrent jobs.</p>
   <p>Per-crate parity benchmarks compared compiled <code>latest</code> binaries against installed upstream tools on the same host
   (BBTools 39.91, FastQC 0.12.1, Filtlong 0.3.1, SeqKit 2.3.0, barrnap 0.9, samtools 1.19.2, bcftools 1.22, bedtools
   2.31.1, minimap2, strobealign, jgi_summarize_bam_contig_depths, skani, CoverM, R vegan 2.7.8 and phangorn 2.12.1,
@@ -494,6 +494,52 @@ r.setAttribute('data-theme',n);try{localStorage.setItem('theme',n)}catch(e){}}
   let activeTier = "all";
   let activeCat = "all";
   let pipeTierHighlight = null;
+  let sortCol = null;
+  let sortDir = 1;
+  const TIER_RANK = { exact: 0, near_exact: 1, high_agreement: 2, different_algorithm: 3, custom_or_no_upstream: 4 };
+
+  function parseCellVal(text) {
+    const t = String(text || "").trim();
+    if (!t || t === "—" || t === "-") return null;
+    const cleaned = t.replace(/,/g, "").replace(/[×x%s m]+$/i, "").trim();
+    if (/^[+-]?\d+(?:\.\d+)?$/.test(cleaned)) return parseFloat(cleaned);
+    return t;
+  }
+
+  function makeTableSortable(tableEl) {
+    if (!tableEl) return;
+    const ths = [...tableEl.querySelectorAll("thead th")];
+    const tb = tableEl.querySelector("tbody");
+    if (!ths.length || !tb) return;
+    let curCol = -1, curDir = 1;
+    ths.forEach((th, idx) => {
+      th.classList.add("r-sort");
+      th.tabIndex = 0;
+      th.setAttribute("aria-sort", "none");
+      const trigger = () => {
+        const rows = [...tb.querySelectorAll("tr")];
+        const sampleVals = rows.map(tr => parseCellVal(tr.children[idx]?.textContent)).filter(v => v !== null);
+        const isNum = sampleVals.length > 0 && sampleVals.every(v => typeof v === "number");
+        if (curCol === idx) curDir = -curDir;
+        else { curCol = idx; curDir = isNum ? -1 : 1; }
+        ths.forEach((h, i) => h.setAttribute("aria-sort", i === curCol ? (curDir === 1 ? "ascending" : "descending") : "none"));
+        rows.sort((a, b) => {
+          const va = parseCellVal(a.children[idx]?.textContent);
+          const vb = parseCellVal(b.children[idx]?.textContent);
+          if (va === null && vb === null) return 0;
+          if (va === null) return 1;
+          if (vb === null) return -1;
+          if (typeof va === "number" && typeof vb === "number") return (va - vb) * curDir;
+          return String(va).localeCompare(String(vb), undefined, { numeric: true, sensitivity: "base" }) * curDir;
+        });
+        rows.forEach(r => tb.appendChild(r));
+      };
+      th.addEventListener("click", trigger);
+      th.addEventListener("keydown", e => {
+        if (e.key === "Enter" || e.key === " ") { e.preventDefault(); trigger(); }
+      });
+    });
+  }
 
   const pipeStatsEl = document.getElementById("pipeline-stats");
   const pipeMapEl = document.getElementById("pipeline-map");
@@ -727,7 +773,19 @@ r.setAttribute('data-theme',n);try{localStorage.setItem('theme',n)}catch(e){}}
   }
 
   function renderTable() {
-    const rows = filteredRows();
+    const rows = filteredRows().slice();
+    if (sortCol) {
+      rows.sort((a, b) => {
+        const va = a[sortCol], vb = b[sortCol];
+        if (va === null || va === undefined) return (vb === null || vb === undefined) ? 0 : 1;
+        if (vb === null || vb === undefined) return -1;
+        if (sortCol === "parity_tier") {
+          return ((TIER_RANK[va] ?? 99) - (TIER_RANK[vb] ?? 99)) * sortDir;
+        }
+        if (typeof va === "number" && typeof vb === "number") return (va - vb) * sortDir;
+        return String(va).localeCompare(String(vb), undefined, { numeric: true, sensitivity: "base" }) * sortDir;
+      });
+    }
     const timed = rows.filter(r => r.speedup !== null).map(r => r.speedup).sort((a, b) => a - b);
     const med = timed.length
       ? (timed.length % 2
@@ -781,6 +839,24 @@ r.setAttribute('data-theme',n);try{localStorage.setItem('theme',n)}catch(e){}}
         crates: st.items.length,
         tools: st.items.map(x => x[1]).join(", ")
       })));
+      makeTableSortable(pipeDetailsEl.querySelector("table"));
+
+      document.querySelectorAll("#parity-table thead th[data-sort]").forEach(th => {
+        const trigger = () => {
+          const col = th.dataset.sort;
+          const isNum = th.dataset.type === "num";
+          if (sortCol === col) sortDir = -sortDir;
+          else { sortCol = col; sortDir = isNum ? -1 : 1; }
+          document.querySelectorAll("#parity-table thead th[data-sort]").forEach(h =>
+            h.setAttribute("aria-sort", h.dataset.sort === sortCol ? (sortDir === 1 ? "ascending" : "descending") : "none")
+          );
+          renderTable();
+        };
+        th.addEventListener("click", trigger);
+        th.addEventListener("keydown", e => {
+          if (e.key === "Enter" || e.key === " ") { e.preventDefault(); trigger(); }
+        });
+      });
 
       document.querySelectorAll("#parity-controls button[data-tier]").forEach(btn => {
         btn.addEventListener("click", () => {
@@ -806,6 +882,7 @@ r.setAttribute('data-theme',n);try{localStorage.setItem('theme',n)}catch(e){}}
         { key: "upstream_wall_s", label: "Upstream (s)", fmt: v => v === null ? "—" : v },
         { key: "speedup", label: "Speedup", fmt: v => v === null ? "—" : v + "×" }
       ], d.crates);
+      makeTableSortable(detailsEl.querySelector("table"));
 
       renderPipelineMap();
       renderAll();
@@ -816,6 +893,25 @@ r.setAttribute('data-theme',n);try{localStorage.setItem('theme',n)}catch(e){}}
       console.error("Failed to load parity_72.json", err);
       summaryEl.textContent = "Could not load parity data.";
     });
+
+  const wfDetailsEl = document.getElementById("workflow-details");
+  if (wfDetailsEl) {
+    fetch("data/workflows_latest.json")
+      .then(r => r.json())
+      .then(wf => {
+        Report.table(wfDetailsEl, [
+          { key: "workflow", label: "Workflow" },
+          { key: "dataset", label: "Dataset" },
+          { key: "cpus", label: "CPUs" },
+          { key: "stage_min", label: "Stage time (min)" },
+          { key: "core_hours", label: "Compute (CPU-h)" },
+          { key: "mags", label: "CheckM2 MAGs" },
+          { key: "tools", label: "Tools included" }
+        ], wf.rows || []);
+        makeTableSortable(wfDetailsEl.querySelector("table"));
+      })
+      .catch(err => console.error("Failed to load workflows_latest.json", err));
+  }
 })();
 </script>
 </body></html>

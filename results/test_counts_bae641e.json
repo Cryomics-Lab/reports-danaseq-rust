@@ -1,0 +1,369 @@
+{
+  "commit": "bae641e",
+  "n_crates": 72,
+  "total_passed": 1175,
+  "total_failed": 0,
+  "rc_nonzero": [],
+  "crates": {
+    "amr-scan-rs": {
+      "rc": 0,
+      "passed": 14,
+      "failed": 0
+    },
+    "bakta-annot-rs": {
+      "rc": 0,
+      "passed": 15,
+      "failed": 0
+    },
+    "bandage-rs": {
+      "rc": 0,
+      "passed": 14,
+      "failed": 0
+    },
+    "bbtools-rs/bbduk-rs": {
+      "rc": 0,
+      "passed": 45,
+      "failed": 0
+    },
+    "bbtools-rs/bbkmer-rs": {
+      "rc": 0,
+      "passed": 15,
+      "failed": 0
+    },
+    "bbtools-rs/bbmap-rs": {
+      "rc": 0,
+      "passed": 19,
+      "failed": 0
+    },
+    "bbtools-rs/bbmask-repair-rs": {
+      "rc": 0,
+      "passed": 20,
+      "failed": 0
+    },
+    "bbtools-rs/bbnorm-rs": {
+      "rc": 0,
+      "passed": 9,
+      "failed": 0
+    },
+    "bbtools-rs/bbsplit-rs": {
+      "rc": 0,
+      "passed": 15,
+      "failed": 0
+    },
+    "bbtools-rs/bbvar-rs": {
+      "rc": 0,
+      "passed": 13,
+      "failed": 0
+    },
+    "bbtools-rs/dedupe-rs": {
+      "rc": 0,
+      "passed": 9,
+      "failed": 0
+    },
+    "bbtools-rs/sketch-rs": {
+      "rc": 0,
+      "passed": 8,
+      "failed": 0
+    },
+    "bcftools-rs": {
+      "rc": 0,
+      "passed": 23,
+      "failed": 0
+    },
+    "bedtools-rs": {
+      "rc": 0,
+      "passed": 23,
+      "failed": 0
+    },
+    "bgc-defense-rs": {
+      "rc": 0,
+      "passed": 17,
+      "failed": 0
+    },
+    "binette-rs": {
+      "rc": 0,
+      "passed": 18,
+      "failed": 0
+    },
+    "busco-euk-rs": {
+      "rc": 0,
+      "passed": 16,
+      "failed": 0
+    },
+    "checkm-rs": {
+      "rc": 0,
+      "passed": 18,
+      "failed": 0
+    },
+    "checkm2-rs": {
+      "rc": 0,
+      "passed": 17,
+      "failed": 0
+    },
+    "comebin-rs": {
+      "rc": 0,
+      "passed": 10,
+      "failed": 0
+    },
+    "covdepth-rs": {
+      "rc": 0,
+      "passed": 18,
+      "failed": 0
+    },
+    "danaseq-rs": {
+      "rc": 0,
+      "passed": 29,
+      "failed": 0
+    },
+    "dbg-asm-rs": {
+      "rc": 0,
+      "passed": 12,
+      "failed": 0
+    },
+    "diffexpr-rs": {
+      "rc": 0,
+      "passed": 14,
+      "failed": 0
+    },
+    "ecodiv-rs": {
+      "rc": 0,
+      "passed": 18,
+      "failed": 0
+    },
+    "eukscreen-rs": {
+      "rc": 0,
+      "passed": 25,
+      "failed": 0
+    },
+    "fastprep-rs": {
+      "rc": 0,
+      "passed": 21,
+      "failed": 0
+    },
+    "fastqc-rs": {
+      "rc": 0,
+      "passed": 20,
+      "failed": 0
+    },
+    "fastsne-rs": {
+      "rc": 0,
+      "passed": 7,
+      "failed": 0
+    },
+    "featcount-rs": {
+      "rc": 0,
+      "passed": 12,
+      "failed": 0
+    },
+    "filtlong-rs": {
+      "rc": 0,
+      "passed": 12,
+      "failed": 0
+    },
+    "graph-close-rs": {
+      "rc": 0,
+      "passed": 18,
+      "failed": 0
+    },
+    "gtdb-place-rs": {
+      "rc": 0,
+      "passed": 21,
+      "failed": 0
+    },
+    "hmmscan-rs": {
+      "rc": 0,
+      "passed": 22,
+      "failed": 0
+    },
+    "hyb-asm-rs": {
+      "rc": 0,
+      "passed": 17,
+      "failed": 0
+    },
+    "keggpath-rs": {
+      "rc": 0,
+      "passed": 19,
+      "failed": 0
+    },
+    "kofam-emapper-rs": {
+      "rc": 0,
+      "passed": 20,
+      "failed": 0
+    },
+    "linclust-rs": {
+      "rc": 0,
+      "passed": 15,
+      "failed": 0
+    },
+    "live-db-rs": {
+      "rc": 0,
+      "passed": 10,
+      "failed": 0
+    },
+    "lorbin-rs": {
+      "rc": 0,
+      "passed": 8,
+      "failed": 0
+    },
+    "lr-asm-rs": {
+      "rc": 0,
+      "passed": 10,
+      "failed": 0
+    },
+    "lr-map-rs": {
+      "rc": 0,
+      "passed": 17,
+      "failed": 0
+    },
+    "lr-polish-rs": {
+      "rc": 0,
+      "passed": 16,
+      "failed": 0
+    },
+    "magscot-rs": {
+      "rc": 0,
+      "passed": 17,
+      "failed": 0
+    },
+    "maxbin-rs": {
+      "rc": 0,
+      "passed": 13,
+      "failed": 0
+    },
+    "metabat-rs": {
+      "rc": 0,
+      "passed": 14,
+      "failed": 0
+    },
+    "metaeuk-rs": {
+      "rc": 0,
+      "passed": 15,
+      "failed": 0
+    },
+    "mge-scan-rs": {
+      "rc": 0,
+      "passed": 22,
+      "failed": 0
+    },
+    "msa-rs": {
+      "rc": 0,
+      "passed": 13,
+      "failed": 0
+    },
+    "multiqc-rs": {
+      "rc": 0,
+      "passed": 10,
+      "failed": 0
+    },
+    "myloasm-rs": {
+      "rc": 0,
+      "passed": 12,
+      "failed": 0
+    },
+    "nclb-euk-rs": {
+      "rc": 0,
+      "passed": 13,
+      "failed": 0
+    },
+    "nclb-peel-rs": {
+      "rc": 0,
+      "passed": 17,
+      "failed": 0
+    },
+    "orfcall-rs": {
+      "rc": 0,
+      "passed": 22,
+      "failed": 0
+    },
+    "pangenome-rs": {
+      "rc": 0,
+      "passed": 18,
+      "failed": 0
+    },
+    "phylotree-rs": {
+      "rc": 0,
+      "passed": 12,
+      "failed": 0
+    },
+    "plasmid-link-rs": {
+      "rc": 0,
+      "passed": 8,
+      "failed": 0
+    },
+    "protalign-rs": {
+      "rc": 0,
+      "passed": 15,
+      "failed": 0
+    },
+    "quast-rs": {
+      "rc": 0,
+      "passed": 14,
+      "failed": 0
+    },
+    "quickclade-rs": {
+      "rc": 0,
+      "passed": 14,
+      "failed": 0
+    },
+    "rrna-sort-rs": {
+      "rc": 0,
+      "passed": 14,
+      "failed": 0
+    },
+    "salmon-rs": {
+      "rc": 0,
+      "passed": 21,
+      "failed": 0
+    },
+    "samtools-rs": {
+      "rc": 0,
+      "passed": 18,
+      "failed": 0
+    },
+    "semibin-rs": {
+      "rc": 0,
+      "passed": 16,
+      "failed": 0
+    },
+    "seqkit-rs": {
+      "rc": 0,
+      "passed": 16,
+      "failed": 0
+    },
+    "skani-coverm-rs": {
+      "rc": 0,
+      "passed": 29,
+      "failed": 0
+    },
+    "snv-phase-rs": {
+      "rc": 0,
+      "passed": 11,
+      "failed": 0
+    },
+    "strobe-rs": {
+      "rc": 0,
+      "passed": 23,
+      "failed": 0
+    },
+    "taxkmer-rs": {
+      "rc": 0,
+      "passed": 20,
+      "failed": 0
+    },
+    "vamb-rs": {
+      "rc": 0,
+      "passed": 18,
+      "failed": 0
+    },
+    "vamb-tax-rs": {
+      "rc": 0,
+      "passed": 12,
+      "failed": 0
+    },
+    "vizprep-rs": {
+      "rc": 0,
+      "passed": 9,
+      "failed": 0
+    }
+  }
+}
