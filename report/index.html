@@ -30,9 +30,39 @@
   .p-tbl th { position: sticky; top: 0; background: var(--paper-2); color: var(--ink); font-weight: 600; z-index: 1; }
   .p-tbl td.num, .p-tbl th.num { text-align: right; white-space: nowrap; }
   .p-badge { display: inline-block; padding: .1rem .45rem; border-radius: 999px; font-size: .75rem; border: 1px solid var(--line); background: var(--paper-2); color: var(--ink); white-space: nowrap; }
-  .p-legend { display: flex; flex-wrap: wrap; gap: .8rem; font-size: .82rem; color: var(--ink-soft); margin-bottom: .4rem; }
+  .p-legend { display: flex; flex-wrap: wrap; gap: .8rem; font-size: .82rem; color: var(--ink-soft); margin-bottom: .55rem; align-items: center; }
   .p-legend span { display: inline-flex; align-items: center; gap: .35rem; }
-  .p-dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+  .p-dot { width: 9px; height: 9px; border-radius: 50%; display: inline-block; flex: 0 0 auto; }
+  .p-dash-swatch { width: 16px; height: 10px; border-radius: 999px; border: 1.5px dashed var(--axis); display: inline-block; }
+
+  /* Figure 1: visual pipeline map */
+  .pipe-shell { position: relative; }
+  .pipe-shell .r-tip { white-space: normal; max-width: min(340px, 88vw); }
+  .pipe-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .55rem; margin-bottom: .7rem; }
+  @media (max-width: 640px) { .pipe-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  .pipe-stat { background: linear-gradient(155deg, color-mix(in srgb, var(--cyan) 7%, var(--paper)), var(--paper-2)); border: 1px solid var(--line); border-radius: 10px; padding: .5rem .7rem; }
+  .pipe-stat-val { display: block; font-size: 1.25rem; font-weight: 700; color: var(--ink); line-height: 1.15; font-variant-numeric: tabular-nums; }
+  .pipe-stat-lbl { display: block; font-size: .75rem; color: var(--muted); margin-top: .12rem; line-height: 1.25; }
+  .pipe-leg { display: flex; flex-wrap: wrap; gap: .4rem; font-size: .8rem; color: var(--ink-soft); margin-bottom: .65rem; align-items: center; }
+  .pipe-leg-btn { display: inline-flex; align-items: center; gap: .34rem; padding: .2rem .55rem; border-radius: 999px; border: 1px solid var(--line); background: var(--paper-2); color: var(--ink-soft); font-size: .78rem; cursor: pointer; transition: border-color .12s ease, background .12s ease; }
+  .pipe-leg-btn:hover { border-color: var(--accent); color: var(--ink); }
+  .pipe-leg-btn[aria-pressed="true"] { border-color: var(--cyan); background: var(--cyan-soft); color: var(--ink); font-weight: 600; }
+  .pipe-leg-note { display: inline-flex; align-items: center; gap: .34rem; margin-left: auto; font-size: .78rem; color: var(--muted); }
+  .pipe-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .8rem; }
+  @media (max-width: 700px) { .pipe-grid { grid-template-columns: 1fr; } }
+  .pipe-card { background: var(--paper); border: 1px solid var(--line); border-radius: 12px; box-shadow: var(--shadow); overflow: hidden; display: flex; flex-direction: column; }
+  .pipe-bar { display: flex; height: 5px; background: var(--line); gap: 1px; }
+  .pipe-bar i { display: block; height: 100%; }
+  .pipe-head { display: flex; align-items: center; gap: .5rem; padding: .55rem .8rem; background: var(--paper-2); border-bottom: 1px solid var(--line); }
+  .pipe-num { background: var(--cyan); color: var(--on-cyan); font-size: .75rem; font-weight: 700; letter-spacing: .04em; padding: .12rem .45rem; border-radius: 999px; font-variant-numeric: tabular-nums; flex: 0 0 auto; }
+  .pipe-title { font-size: .92rem; font-weight: 650; color: var(--ink); line-height: 1.25; }
+  .pipe-meta { margin-left: auto; font-size: .75rem; color: var(--muted); white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .pipe-chips { display: flex; flex-wrap: wrap; gap: .36rem; padding: .68rem .8rem .78rem; }
+  .pipe-chip { display: inline-flex; align-items: center; gap: .34rem; padding: .22rem .54rem; border-radius: 999px; background: var(--paper-2); border: 1px solid var(--line); color: var(--ink); font-size: .79rem; line-height: 1.25; cursor: pointer; transition: border-color .12s ease, transform .12s ease, opacity .15s ease, background .12s ease; }
+  .pipe-chip:hover, .pipe-chip:focus-visible { border-color: var(--accent); background: var(--paper); outline: none; transform: translateY(-1px); }
+  .pipe-chip.is-exp { border-style: dashed; color: var(--ink-soft); }
+  .pipe-chip.is-dim { opacity: .26; }
+  .pipe-chip .chip-sp { color: var(--muted); font-size: .75rem; font-variant-numeric: tabular-nums; }
 </style>
 </head>
 <body class="report">
@@ -88,29 +118,20 @@
   we summarize what the suite covers, how closely each tool matches its upstream counterpart and how fast it runs.</p>
 
   <h2 id="tools">What it replaces</h2>
-  <p>The suite spans read QC, mapping, assembly support, binning, refinement, quality scoring, gene calling, functional
-  annotation, taxonomy, phylogenetics and microbial ecology. Each replacement targets the commands and file formats
-  used in routine metagenomics workflows.</p>
-  <figure id="tab-keep" class="l-wide">
-    <table class="r-tbl">
-      <thead><tr><th>Stage</th><th>Upstream programs with a Rust replacement</th></tr></thead>
-      <tbody>
-        <tr><td>Read preparation</td><td>BBTools (BBDuk, Clumpify, BBMerge, BBNorm, Tadpole, BBSplit, Seal, Dedupe, Reformat, BBMask, Repair, KmerCountExact), FastQC, Filtlong, SortMeRNA, barrnap, seqkit, MultiQC</td></tr>
-        <tr><td>Mapping and depth</td><td>minimap2, strobealign, BBMap, samtools, bcftools, bedtools, jgi_summarize_bam_contig_depths, CoverM, skani, featureCounts, Salmon</td></tr>
-        <tr><td>Assembly support</td><td>Pilon, Polypolish, Racon, QUAST, Bandage</td></tr>
-        <tr><td>Binning</td><td>MetaBAT2, SemiBin2, COMEBin, VAMB, MaxBin2, LorBin</td></tr>
-        <tr><td>Bin refinement</td><td>Binette, DAS Tool, MAGScoT</td></tr>
-        <tr><td>Genome quality</td><td>CheckM, CheckM2, BUSCO and EukCC, Tiara and Whokaryote</td></tr>
-        <tr><td>Genes and proteins</td><td>Prodigal, HMMER (hmmsearch), DIAMOND, MMseqs2 linclust, MetaEuk</td></tr>
-        <tr><td>Annotation</td><td>Bakta and Prokka, KofamScan, eggNOG-mapper, AMRFinderPlus, dbCAN, DefenseFinder, antiSMASH, geNomad, CheckV</td></tr>
-        <tr><td>Taxonomy and trees</td><td>GTDB-Tk, Kraken2, Kaiju, MAFFT, MUSCLE, FastTree, IQ-TREE, Roary and Panaroo</td></tr>
-        <tr><td>Ecology and plots</td><td>vegan and phyloseq, DESeq2, edgeR and limma-voom, t-SNE and UMAP</td></tr>
-      </tbody>
-    </table>
-    <figcaption>Upstream programs with a Rust replacement marked ready for routine use. Replacements focus on the
-    subcommands our workflows use rather than every legacy option. Three Rust de novo assemblers (short-read,
-    long-read and strain-aware) remain experimental prototypes; MEGAHIT, metaSPAdes, metaFlye and metaMDBG remain the
-    production assemblers.</figcaption>
+  <p>The suite spans eight stages from raw read QC to microbial ecology (<a data-fig="fig-pipeline"></a>). Each card
+  groups the upstream tools replaced in that stage, with a parity-tier bar and per-tool chips showing verified
+  agreement and wall-time speedup; hover any tool for its measured result, or click it to filter the full table in
+  <a data-fig="fig-parity"></a>.</p>
+  <figure id="fig-pipeline" class="l-wide">
+    <div id="pipeline-stats" class="pipe-stats"></div>
+    <div id="pipeline-legend" class="pipe-leg"></div>
+    <div id="pipeline-map" class="pipe-shell"></div>
+    <figcaption>Map of all 72 standalone Rust crates across eight metagenomics pipeline stages. Each card shows its
+    proportional parity-tier stripe, crate count and median speedup; each chip names the upstream tool replaced, its
+    parity-tier dot and measured speedup where timed side by side. Click a legend tier to highlight matching crates,
+    hover any chip for exact parity details, or click a chip to jump to that category in <a data-fig="fig-parity"></a>.
+    Dashed chips mark three experimental de novo assemblers (*) and one optional taxonomy-guided binner (†).</figcaption>
+    <details class="r-table" id="pipeline-details"></details>
   </figure>
 
   <h2 id="checked">Exact and near-exact flagship ports: Prodigal and CheckM2</h2>
@@ -310,9 +331,132 @@ r.setAttribute('data-theme',n);try{localStorage.setItem('theme',n)}catch(e){}}
     custom_or_no_upstream: { label: "Custom / no upstream", slot: 6 }
   };
 
+  const PIPELINE_STAGES = [
+    {
+      num: "01", title: "Reads & QC",
+      items: [
+        ["bbtools-rs/bbduk-rs", "BBDuk · BBMerge"],
+        ["bbtools-rs/bbmask-repair-rs", "BBMask · Repair"],
+        ["bbtools-rs/bbnorm-rs", "BBNorm · Tadpole"],
+        ["bbtools-rs/bbkmer-rs", "KmerCountExact"],
+        ["bbtools-rs/dedupe-rs", "Dedupe · Reformat"],
+        ["fastprep-rs", "fastp"],
+        ["fastqc-rs", "FastQC"],
+        ["filtlong-rs", "Filtlong"],
+        ["seqkit-rs", "SeqKit"],
+        ["rrna-sort-rs", "SortMeRNA · barrnap"]
+      ]
+    },
+    {
+      num: "02", title: "Mapping, depth & variants",
+      items: [
+        ["lr-map-rs", "minimap2"],
+        ["strobe-rs", "strobealign"],
+        ["bbtools-rs/bbmap-rs", "BBMap"],
+        ["bbtools-rs/bbsplit-rs", "BBSplit · Seal"],
+        ["samtools-rs", "samtools"],
+        ["bcftools-rs", "bcftools"],
+        ["bedtools-rs", "bedtools"],
+        ["covdepth-rs", "jgi_depths"],
+        ["bbtools-rs/bbvar-rs", "callvariants"],
+        ["skani-coverm-rs", "skani · CoverM"]
+      ]
+    },
+    {
+      num: "03", title: "Assembly & graphs",
+      items: [
+        ["hyb-asm-rs", "Pilon · Polypolish"],
+        ["lr-polish-rs", "Racon"],
+        ["graph-close-rs", "Graph closer"],
+        ["quast-rs", "QUAST"],
+        ["bandage-rs", "Bandage"],
+        ["dbg-asm-rs", "MEGAHIT*"],
+        ["lr-asm-rs", "metaMDBG*"],
+        ["myloasm-rs", "myloasm*"]
+      ]
+    },
+    {
+      num: "04", title: "Binning & refinement",
+      items: [
+        ["metabat-rs", "MetaBAT2"],
+        ["semibin-rs", "SemiBin2"],
+        ["comebin-rs", "COMEBin"],
+        ["vamb-rs", "VAMB"],
+        ["vamb-tax-rs", "TaxVAMB†"],
+        ["maxbin-rs", "MaxBin2"],
+        ["lorbin-rs", "LorBin"],
+        ["binette-rs", "Binette"],
+        ["magscot-rs", "MAGScoT"],
+        ["nclb-peel-rs", "Chimera peel"]
+      ]
+    },
+    {
+      num: "05", title: "Quality, genes & eukaryotes",
+      items: [
+        ["orfcall-rs", "Prodigal"],
+        ["checkm2-rs", "CheckM2"],
+        ["checkm-rs", "CheckM1"],
+        ["hmmscan-rs", "HMMER"],
+        ["protalign-rs", "DIAMOND"],
+        ["eukscreen-rs", "Tiara · Whokaryote"],
+        ["busco-euk-rs", "BUSCO · EukCC"],
+        ["metaeuk-rs", "MetaEuk"],
+        ["nclb-euk-rs", "Euk binning"]
+      ]
+    },
+    {
+      num: "06", title: "Annotation & MGEs",
+      items: [
+        ["bakta-annot-rs", "Bakta · Prokka"],
+        ["kofam-emapper-rs", "KofamScan"],
+        ["keggpath-rs", "MinPath · KEGG"],
+        ["amr-scan-rs", "AMRFinderPlus"],
+        ["bgc-defense-rs", "DefenseFinder · antiSMASH"],
+        ["mge-scan-rs", "geNomad · CheckV"],
+        ["linclust-rs", "MMseqs2 Linclust"],
+        ["plasmid-link-rs", "Plasmid linker"]
+      ]
+    },
+    {
+      num: "07", title: "Taxonomy, trees & pangenome",
+      items: [
+        ["gtdb-place-rs", "GTDB-Tk"],
+        ["taxkmer-rs", "Kraken2 · Kaiju"],
+        ["quickclade-rs", "QuickClade"],
+        ["bbtools-rs/sketch-rs", "BBMap Sketch"],
+        ["msa-rs", "MAFFT · MUSCLE"],
+        ["phylotree-rs", "FastTree · IQ-TREE"],
+        ["pangenome-rs", "Roary · Panaroo"]
+      ]
+    },
+    {
+      num: "08", title: "Transcriptomics, ecology & workflow",
+      items: [
+        ["featcount-rs", "featureCounts"],
+        ["salmon-rs", "Salmon"],
+        ["diffexpr-rs", "DESeq2 · edgeR"],
+        ["snv-phase-rs", "inStrain"],
+        ["ecodiv-rs", "vegan"],
+        ["fastsne-rs", "t-SNE · UMAP"],
+        ["multiqc-rs", "MultiQC"],
+        ["vizprep-rs", "Viz prep"],
+        ["live-db-rs", "SQLite rollup"],
+        ["danaseq-rs", "Pipeline driver"]
+      ]
+    }
+  ];
+
   let payload = null;
+  let byCrate = {};
   let activeTier = "all";
   let activeCat = "all";
+  let pipeTierHighlight = null;
+
+  const pipeStatsEl = document.getElementById("pipeline-stats");
+  const pipeMapEl = document.getElementById("pipeline-map");
+  const pipeLegendEl = document.getElementById("pipeline-legend");
+  const pipeDetailsEl = document.getElementById("pipeline-details");
+  const pipeTip = Report.tip(pipeMapEl);
 
   const chartEl = document.getElementById("parity-chart");
   const legendEl = document.getElementById("parity-chart-legend");
@@ -321,6 +465,123 @@ r.setAttribute('data-theme',n);try{localStorage.setItem('theme',n)}catch(e){}}
   const catSel = document.getElementById("parity-cat");
   const detailsEl = document.getElementById("parity-details");
   const tip = Report.tip(chartEl);
+
+  function fmtSpeed(sp) {
+    if (sp === null || sp === undefined) return "";
+    if (sp >= 100) return Math.round(sp) + "×";
+    if (sp >= 10) return sp.toFixed(0) + "×";
+    return sp.toFixed(1) + "×";
+  }
+
+  function renderPipelineMap() {
+    if (!payload) return;
+    const tierOrder = ["exact", "near_exact", "high_agreement", "different_algorithm", "custom_or_no_upstream"];
+    const tierCounts = {};
+    payload.crates.forEach(c => { tierCounts[c.parity_tier] = (tierCounts[c.parity_tier] || 0) + 1; });
+
+    const allSps = payload.crates.map(c => c.speedup).filter(v => v !== null && v > 0).sort((a, b) => a - b);
+    const overallMed = allSps.length
+      ? (allSps.length % 2 ? allSps[(allSps.length - 1) / 2] : (allSps[allSps.length / 2 - 1] + allSps[allSps.length / 2]) / 2)
+      : 0;
+    const liveBench = payload.crates.filter(c => c.parity_tier !== "custom_or_no_upstream").length;
+
+    pipeStatsEl.innerHTML = [
+      [String(payload.n_crates), "standalone Rust crates"],
+      [String(liveBench), "benchmarked against live upstream"],
+      [overallMed.toFixed(1) + "×", `median speedup (${allSps.length} timed pairs)`],
+      ["0", "external Rust crate dependencies"]
+    ].map(([v, l]) => `<div class="pipe-stat"><span class="pipe-stat-val">${esc(v)}</span><span class="pipe-stat-lbl">${esc(l)}</span></div>`).join("");
+
+    pipeLegendEl.innerHTML = tierOrder.map(k => {
+      const m = TIER_META[k];
+      const pressed = pipeTierHighlight === k ? "true" : "false";
+      return `<button type="button" class="pipe-leg-btn" data-ptier="${k}" aria-pressed="${pressed}"><i class="p-dot" style="background:${Report.color(m.slot)}"></i>${esc(m.label)} (${tierCounts[k] || 0})</button>`;
+    }).join("") + `<span class="pipe-leg-note"><i class="p-dash-swatch"></i>Experimental (*) / optional (†)</span>`;
+
+    pipeLegendEl.querySelectorAll(".pipe-leg-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        pipeTierHighlight = pipeTierHighlight === btn.dataset.ptier ? null : btn.dataset.ptier;
+        renderPipelineMap();
+      });
+    });
+
+    const grid = document.createElement("div");
+    grid.className = "pipe-grid";
+
+    PIPELINE_STAGES.forEach(st => {
+      const records = st.items.map(([id, label]) => ({ id, label, rec: byCrate[id] })).filter(x => x.rec);
+      const sps = records.map(x => x.rec.speedup).filter(v => v !== null && v > 0).sort((a, b) => a - b);
+      const med = sps.length
+        ? (sps.length % 2 ? sps[(sps.length - 1) / 2] : (sps[sps.length / 2 - 1] + sps[sps.length / 2]) / 2)
+        : null;
+
+      const card = document.createElement("div");
+      card.className = "pipe-card";
+
+      const counts = {};
+      records.forEach(x => { counts[x.rec.parity_tier] = (counts[x.rec.parity_tier] || 0) + 1; });
+      const barHtml = tierOrder
+        .filter(k => counts[k])
+        .map(k => `<i style="flex:${counts[k]};background:${Report.color(TIER_META[k].slot)}" title="${esc(TIER_META[k].label)}: ${counts[k]}"></i>`)
+        .join("");
+
+      const chipsHtml = records.map(({ id, label, rec }) => {
+        const tm = TIER_META[rec.parity_tier] || { slot: 0 };
+        const exp = rec.status !== "Production" ? " is-exp" : "";
+        const dim = pipeTierHighlight && rec.parity_tier !== pipeTierHighlight ? " is-dim" : "";
+        const spTxt = rec.speedup ? `<span class="chip-sp">${fmtSpeed(rec.speedup)}</span>` : "";
+        return `<button type="button" class="pipe-chip${exp}${dim}" data-crate="${esc(id)}"><i class="p-dot" style="background:${Report.color(tm.slot)}"></i><span>${esc(label)}</span>${spTxt}</button>`;
+      }).join("");
+
+      card.innerHTML = `
+        <div class="pipe-bar" aria-hidden="true">${barHtml}</div>
+        <div class="pipe-head">
+          <span class="pipe-num">${st.num}</span>
+          <span class="pipe-title">${esc(st.title)}</span>
+          <span class="pipe-meta">${records.length} crates${med ? " · " + fmtSpeed(med) + " med." : ""}</span>
+        </div>
+        <div class="pipe-chips">${chipsHtml}</div>`;
+      grid.appendChild(card);
+    });
+
+    pipeMapEl.innerHTML = "";
+    pipeMapEl.appendChild(grid);
+
+    pipeMapEl.querySelectorAll(".pipe-chip").forEach(btn => {
+      const rec = byCrate[btn.dataset.crate];
+      if (!rec) return;
+      const show = () => {
+        const rect = btn.getBoundingClientRect();
+        const host = pipeMapEl.getBoundingClientRect();
+        const x = rect.left - host.left + rect.width / 2;
+        const y = rect.top - host.top;
+        const tm = TIER_META[rec.parity_tier] || { label: rec.parity_tier };
+        const mName = rec.metric_name ? rec.metric_name.replace(/_/g, " ") : "";
+        const metricTxt = mName && rec.metric_value.length < 24 ? `${mName} = ${rec.metric_value}` : rec.metric_value;
+        const spLine = rec.speedup ? `Speedup: <strong>${rec.speedup}×</strong> (${rec.rust_wall_s} s vs ${rec.upstream_wall_s} s)<br>` : "";
+        const html = `<strong>${esc(rec.crate)}</strong> (${esc(rec.status)})<br>` +
+          `Replaces: ${esc(rec.upstream_tool)}<br>` +
+          `Parity (${esc(tm.label)}): ${esc(metricTxt)}<br>` +
+          spLine +
+          `<span style="color:var(--muted)">Click to filter in Figure 3</span>`;
+        pipeTip.show(html, x, y);
+      };
+      btn.addEventListener("mouseenter", show);
+      btn.addEventListener("focus", show);
+      btn.addEventListener("mouseleave", () => pipeTip.hide());
+      btn.addEventListener("blur", () => pipeTip.hide());
+      btn.addEventListener("click", () => {
+        activeTier = "all";
+        activeCat = rec.category;
+        catSel.value = rec.category;
+        document.querySelectorAll("#parity-controls button[data-tier]").forEach(b =>
+          b.setAttribute("aria-pressed", b.dataset.tier === "all" ? "true" : "false")
+        );
+        renderAll();
+        document.getElementById("fig-parity").scrollIntoView({ behavior: "smooth", block: "start" });
+      });
+    });
+  }
 
   function esc(s) {
     return String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
@@ -459,6 +720,7 @@ r.setAttribute('data-theme',n);try{localStorage.setItem('theme',n)}catch(e){}}
     .then(r => r.json())
     .then(d => {
       payload = d;
+      byCrate = Object.fromEntries(d.crates.map(c => [c.crate, c]));
       const cats = [...new Set(d.crates.map(c => c.category))].sort();
       cats.forEach(c => {
         const opt = document.createElement("option");
@@ -466,6 +728,16 @@ r.setAttribute('data-theme',n);try{localStorage.setItem('theme',n)}catch(e){}}
         opt.textContent = c;
         catSel.appendChild(opt);
       });
+
+      Report.table(pipeDetailsEl, [
+        { key: "stage", label: "Stage" },
+        { key: "crates", label: "Crates" },
+        { key: "tools", label: "Upstream tools replaced" }
+      ], PIPELINE_STAGES.map(st => ({
+        stage: `${st.num} · ${st.title}`,
+        crates: st.items.length,
+        tools: st.items.map(x => x[1]).join(", ")
+      })));
 
       document.querySelectorAll("#parity-controls button[data-tier]").forEach(btn => {
         btn.addEventListener("click", () => {
@@ -492,8 +764,9 @@ r.setAttribute('data-theme',n);try{localStorage.setItem('theme',n)}catch(e){}}
         { key: "speedup", label: "Speedup", fmt: v => v === null ? "—" : v + "×" }
       ], d.crates);
 
+      renderPipelineMap();
       renderAll();
-      Report.onTheme(renderChart);
+      Report.onTheme(() => { renderPipelineMap(); renderChart(); });
       window.addEventListener("resize", renderChart);
     })
     .catch(err => {
