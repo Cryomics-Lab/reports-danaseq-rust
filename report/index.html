@@ -58,9 +58,9 @@
       <li>The Rust port of Prodigal matched Prodigal 2.6.3 on 113,305 of 113,313 genes (99.993%), with identical coordinates, proteins and gene names.</li>
       <li>The Rust port of CheckM2 gave the same scores as CheckM2 1.1.0 for all 388 test bins when both read the same proteins.</li>
       <li>On 16 polar metagenomes the Rust binning workflow ran in a median 2.4 minutes per sample, against 45.5 minutes for the original; we have not yet repeated the timing independently.</li>
-      <li>Two code reviews by agents from other model families found 138 problems in 26 of the programs, then a second
-      round of ways a run could lose or damage files while reporting success. The fixes are in commit 3324c5b; the gene
-      caller and CheckM2 port held up in both reviews.</li>
+      <li>Two code reviews by agents from other model families reported 138 findings in 26 of the programs, then a
+      second set of ways a run could lose or damage files while reporting success. The developers' fixes are in commit
+      3324c5b and have not yet been re-checked independently.</li>
     </ul>
   </div>
 
@@ -146,27 +146,30 @@
   for correctness bugs, without changing it.</p>
   <p>In the first review, six Claude Opus 5.5 reviewers each took one pipeline stage and read 26 of the 72 programs at
   commit 511c416, running most suspected problems beside the original tool on small inputs. They reported 138
-  findings: 75 cases of wrong output, 4 crashes or hangs, 4 problems with pipeline integrity or read pairing, 2 results
+  findings (one stage file was tallied as 22 but has 21 numbered items, so 137 were triaged): 75 cases of wrong output, 4 crashes or hangs, 4 problems with pipeline integrity or read pairing, 2 results
   that changed with the number of threads, 19 gaps in the tests and 34 minor issues. The developers' agents
   (Gemini 4 Neon) then checked each finding against the code and the original tools: of 137 numbered findings, 65 were
   confirmed bugs, 32 confirmed differences from the original program's behaviour, 6 overstated, none false, 19 real
-  test gaps and 15 minor. Both reviews found the two tools checked above sound: the gene caller's default mode and
-  checkm2-rs's model and parsing. The confirmed problems were fixed in three rounds, each with regression tests
+  test gaps and 15 minor. This review found the gene caller's default mode and checkm2-rs's model and parsing sound;
+  their agreement with the originals rests on the separate comparisons above. The confirmed problems were fixed in three rounds, each with regression tests
   (commits 511c416 to 569a187).</p>
   <p>In the second review, nine GPT-6.3 Astra reviewers read the 26 programs changed by those fixes, at commit 569a187.
   They looked for ways a run could finish with exit code 0 yet lose or damage data, and found several: cleanup that
   could delete a declared input, output paths that could empty an input file, compressed files accepted when damaged
   or truncated (52 of 62 gzip readers accepted all three damaged test streams), a stale CheckM2 result accepted after
-  a failed step, a bin dropped by a refinement export that should have changed nothing, and coverage rows merged when
-  two bins shared a display name. All 850 release tests passed on that commit, which is why these were missed. The
+  a failed step, a bin dropped by a refinement export that should have changed nothing, and coverage rows overwritten
+  when two bins shared a display name. Both tools compared above were among those with failure-handling problems
+  (output paths in the gene caller; cleanup and stale output in checkm2-rs); this review did not re-test their
+  gene calls or scores. All 850 release tests passed on that commit, which is why these were missed. The
   developers fixed every finding in commit 3324c5b and report 932 passing tests and all 62 gzip readers rejecting
   damaged input; we have not yet repeated those checks independently.</p>
 
   <h2 id="discussion">Discussion</h2>
   <p>For gene calling and quality scoring, the Rust tools can stand in for the originals without changing the
   numbers a reader would compare against. For the other tools, the evidence is the developers' own tests and the two
-  code reviews above. The reviews read 26 of the 72 programs closely; apart from the gzip test, which exercised readers across the
-  whole repository, the other 46 rest on the developers' tests alone.
+  code reviews above. The reviews read 26 of the 72 programs closely. The second review's gzip test also reached readers in 45 of the
+  other 46 programs, and in 42 of them the reader accepted all three damaged test streams; otherwise those 46 rest on
+  the developers' tests alone.
   The second review shows that a passing test suite was not enough: it missed several ways a run could lose data.</p>
   <p>The binning workflow is not a drop-in replacement in the same sense. The Rust binners place considerably more
   DNA into bins than the originals on our polar samples, and bins from the two workflows often differ by whole

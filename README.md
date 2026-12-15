@@ -16,7 +16,7 @@ danaseq-rust, summarized below.
 | Gene calling 11 s (4 threads) vs 155 s (Prodigal, 1 thread) | Developer timing on ERR15799235 | No |
 | checkm2-rs matches CheckM2 1.1.0 on all 388 bins with shared inputs; 0.78 and 0.22 point mean gaps end to end | Paired score table, figure `img/checkm2-parity.png` | Yes, checked against the raw score reports |
 | Binning workflow median 2.4 min (Rust, 4 cores) vs 45.5 min (upstream, 32 cores) per sample | Nextflow traces and Rust driver traces, figure `img/time-accumulation.png` | No |
-| Two code reviews: 138 findings at 511c416 (Claude Opus 5.5), then data-loss paths at 569a187 (GPT-6.3 Astra); fixes in 3324c5b | Review reports and the developers' triage, kept with the lab's working files | Findings yes (each marked by run or by reading); developers' fix verification (932 tests, 62/62 gzip readers) no |
+| Two code reviews: 138 indexed findings (137 numbered and triaged) at 511c416 (Claude Opus 5.5), then data-loss paths at 569a187 (GPT-6.3 Astra); developers' fixes in 3324c5b | Review reports and the developers' triage, kept with the lab's working files | Findings yes (each marked by run or by reading); developers' fix verification (932 tests, 62/62 gzip readers) no |
 
 `report/` holds the report folder as built (`index.html`, `report.json`, `img/`).
 
