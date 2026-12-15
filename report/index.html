@@ -5,17 +5,17 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
 <!-- r:head -->
 <title>danaseq-rust: the danaSeq metagenomics pipeline rewritten in Rust — Cryomics Lab</title>
-<meta name="description" content="We rewrote the tools behind the lab&#x27;s danaSeq metagenome pipeline as 72 Rust programs with no third-party Rust dependencies. The Prodigal port matches Prodigal 2.6.3 on 99.993% of genes, and the CheckM2 port matches CheckM2 1.1.0 exactly when both read the same proteins. Speed figures are our own measurements and not yet repeated independently.">
+<meta name="description" content="We rewrote the tools behind the lab&#x27;s danaSeq metagenome pipeline as 72 Rust programs with no third-party Rust dependencies. The Prodigal port matches Prodigal 2.6.3 on 99.993% of genes, and the CheckM2 port matches CheckM2 1.1.0 exactly when both read the same proteins. Two code reviews by agents from other model families found and fixed 138 problems and then a second set of data-loss paths. Speed figures are our own measurements and not yet repeated independently.">
 <link rel="canonical" href="https://cryomics.org/reports/danaseq-rust/">
 <meta name="author" content="R. Eric Collins">
 <meta property="og:type" content="article">
 <meta property="og:title" content="danaseq-rust: the danaSeq metagenomics pipeline rewritten in Rust">
-<meta property="og:description" content="We rewrote the tools behind the lab&#x27;s danaSeq metagenome pipeline as 72 Rust programs with no third-party Rust dependencies. The Prodigal port matches Prodigal 2.6.3 on 99.993% of genes, and the CheckM2 port matches CheckM2 1.1.0 exactly when both read the same proteins. Speed figures are our own measurements and not yet repeated independently.">
+<meta property="og:description" content="We rewrote the tools behind the lab&#x27;s danaSeq metagenome pipeline as 72 Rust programs with no third-party Rust dependencies. The Prodigal port matches Prodigal 2.6.3 on 99.993% of genes, and the CheckM2 port matches CheckM2 1.1.0 exactly when both read the same proteins. Two code reviews by agents from other model families found and fixed 138 problems and then a second set of data-loss paths. Speed figures are our own measurements and not yet repeated independently.">
 <meta property="og:url" content="https://cryomics.org/reports/danaseq-rust/">
 <meta property="og:image" content="https://cryomics.org/reports/danaseq-rust/img/thumb.png">
 <meta name="robots" content="noindex">
 <link rel="stylesheet" href="/assets/css/style.css?v=20261204d">
-<link rel="stylesheet" href="/assets/css/report.css?v=20261210a">
+<link rel="stylesheet" href="/assets/css/report.css?v=20261210c">
 <link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml">
 <!-- /r:head -->
 <style>
@@ -43,8 +43,8 @@
 <p class="eyebrow"><a href="/reports/">Reports</a><span class="r-status draft">draft</span></p>
 <h1>danaseq-rust: the danaSeq metagenomics pipeline rewritten in Rust</h1>
 <p class="r-dek">Seventy-two small Rust programs replace the Python, Java and C tools behind our assembly and binning pipeline, and two of them reproduce their originals almost exactly.</p>
-<div class="r-byline"><div><h4>Authors</h4><p><a href="https://cryomics.org/people/">R. Eric Collins</a></p></div><div><h4>Affiliations</h4><p>Cryomics Lab, University of Manitoba</p></div><div><h4>Dates</h4><p class="r-dates">Not yet posted<br>Last revised <time datetime="2026-12-14">14 Dec 2026</time><br>Unpublished draft</p></div><div><h4>Code &amp; data</h4><p><a href="https://github.com/Cryomics-Lab/reports-danaseq-rust/tree/COMMIT">Code</a><br><a href="https://github.com/rec3141/danaseq-rust/tree/511c4167d751744ddc48ae125d98a3f9cf0f3261">danaseq-rust source, commit 511c416 (MIT; orfcall-rs GPL-3.0)</a><br><a href="https://github.com/rec3141/danaSeq">Upstream danaSeq pipeline</a><br><a href="https://www.ebi.ac.uk/ena/browser/view/ERR15799235">Polar metagenome ERR15799235 (ENA)</a></p></div></div>
-<p class="r-ai"><strong>How this was made.</strong> Gemini 4 Neon (Antigravity), GPT-6.3 Astra (Codex), Claude Opus 5.5 (Claude Code) wrote the Rust code and benchmarks (mostly Gemini), checked the benchmark claims independently (mostly GPT), and drafted this report (Claude). <strong>Not yet reviewed by a person.</strong></p>
+<div class="r-byline"><div><h4>Authors</h4><p><a href="https://cryomics.org/people/">R. Eric Collins</a></p></div><div><h4>Affiliations</h4><p>Cryomics Lab, University of Manitoba</p></div><div><h4>Dates</h4><p class="r-dates"><span>Not yet posted</span><span>Last revised <time datetime="2026-12-14">14 Dec 2026</time></span><span>Unpublished draft</span></p></div><div><h4>Code &amp; data</h4><ul class="r-links"><li><a href="https://github.com/Cryomics-Lab/reports-danaseq-rust/tree/COMMIT">Code</a></li><li><a href="https://github.com/rec3141/danaseq-rust/tree/3324c5b5469609805caeefb920e8410c9816e1e7">danaseq-rust, fixed (3324c5b)</a></li><li><a href="https://github.com/rec3141/danaseq-rust/tree/511c4167d751744ddc48ae125d98a3f9cf0f3261">danaseq-rust, tested (511c416)</a></li><li><a href="https://github.com/rec3141/danaSeq">Upstream danaSeq pipeline</a></li><li><a href="https://www.ebi.ac.uk/ena/browser/view/ERR15799235">Polar metagenome ERR15799235</a></li></ul></div></div>
+<p class="r-ai"><strong>How this was made.</strong> Gemini 4 Neon (Antigravity), GPT-6.3 Astra (Codex), Claude Opus 5.5 (Claude Code) wrote the Rust code and benchmarks (mostly Gemini), checked the benchmark claims independently and reviewed the code (GPT and Claude), and drafted this report (Claude). <strong>Not yet reviewed by a person.</strong></p>
 </header>
 <!-- /r:title -->
 
@@ -58,6 +58,9 @@
       <li>The Rust port of Prodigal matched Prodigal 2.6.3 on 113,305 of 113,313 genes (99.993%), with identical coordinates, proteins and gene names.</li>
       <li>The Rust port of CheckM2 gave the same scores as CheckM2 1.1.0 for all 388 test bins when both read the same proteins.</li>
       <li>On 16 polar metagenomes the Rust binning workflow ran in a median 2.4 minutes per sample, against 45.5 minutes for the original; we have not yet repeated the timing independently.</li>
+      <li>Two code reviews by agents from other model families found 138 problems in 26 of the programs, then a second
+      round of ways a run could lose or damage files while reporting success. The fixes are in commit 3324c5b; the gene
+      caller and CheckM2 port held up in both reviews.</li>
     </ul>
   </div>
 
@@ -138,10 +141,32 @@
     parallel tasks overlap in elapsed time.</figcaption>
   </figure>
 
+  <h2 id="review">Code review</h2>
+  <p>Because most of the code was written by one family of AI agents, we had agents from two other families read it
+  for correctness bugs, without changing it.</p>
+  <p>In the first review, six Claude Opus 5.5 reviewers each took one pipeline stage and read 26 of the 72 programs at
+  commit 511c416, running most suspected problems beside the original tool on small inputs. They reported 138
+  findings: 75 cases of wrong output, 4 crashes or hangs, 4 problems with pipeline integrity or read pairing, 2 results
+  that changed with the number of threads, 19 gaps in the tests and 34 minor issues. The developers' agents
+  (Gemini 4 Neon) then checked each finding against the code and the original tools: of 137 numbered findings, 65 were
+  confirmed bugs, 32 confirmed differences from the original program's behaviour, 6 overstated, none false, 19 real
+  test gaps and 15 minor. Both reviews found the two tools checked above sound: the gene caller's default mode and
+  checkm2-rs's model and parsing. The confirmed problems were fixed in three rounds, each with regression tests
+  (commits 511c416 to 569a187).</p>
+  <p>In the second review, nine GPT-6.3 Astra reviewers read the 26 programs changed by those fixes, at commit 569a187.
+  They looked for ways a run could finish with exit code 0 yet lose or damage data, and found several: cleanup that
+  could delete a declared input, output paths that could empty an input file, compressed files accepted when damaged
+  or truncated (52 of 62 gzip readers accepted all three damaged test streams), a stale CheckM2 result accepted after
+  a failed step, a bin dropped by a refinement export that should have changed nothing, and coverage rows merged when
+  two bins shared a display name. All 850 release tests passed on that commit, which is why these were missed. The
+  developers fixed every finding in commit 3324c5b and report 932 passing tests and all 62 gzip readers rejecting
+  damaged input; we have not yet repeated those checks independently.</p>
+
   <h2 id="discussion">Discussion</h2>
   <p>For gene calling and quality scoring, the Rust tools can stand in for the originals without changing the
-  numbers a reader would compare against. For the other tools, the evidence is the developers' own tests. Those
-  tests are recorded in the repository, but most have not been repeated by anyone else.</p>
+  numbers a reader would compare against. For the other tools, the evidence is the developers' own tests and the two
+  code reviews above. The reviews covered 26 of the 72 programs, so the other 46 rest on the developers' tests alone.
+  The second review shows that a passing test suite was not enough: it missed several ways a run could lose data.</p>
   <p>The binning workflow is not a drop-in replacement in the same sense. The Rust binners place considerably more
   DNA into bins than the originals on our polar samples, and bins from the two workflows often differ by whole
   contigs. More binned DNA can raise both completeness and contamination, so we treat the binning workflow as a
@@ -156,7 +181,10 @@
   stop, then compared by protein sequence and gene name. CheckM2 1.1.0 was compared with checkm2-rs on 388 bins
   (202 and 139 from two refiners on a nanopore co-assembly, 41 polar, 6 from a ZymoBIOMICS mock community), once
   with shared Prodigal proteins and DIAMOND alignments and once end to end. Timings come from Nextflow traces for
-  the original pipeline and from the Rust driver's own trace for the Rust workflow.</p>
+  the original pipeline and from the Rust driver's own trace for the Rust workflow. The gene-calling, CheckM2 and timing
+  results above were measured at commit 511c416 and have not been re-run on the current commit, 3324c5b, which adds
+  the review fixes. The review reports, with every finding marked as confirmed by running the tool or by reading the
+  code, are kept with the lab's working files and summarized in the Code review section.</p>
 </article>
 
 <div class="r-appendix">
@@ -198,7 +226,7 @@ var n=c==='dark'?'light':(c==='light'?'dark':(matchMedia('(prefers-color-scheme:
 r.setAttribute('data-theme',n);try{localStorage.setItem('theme',n)}catch(e){}}
 (function(){try{var t=localStorage.getItem('theme');if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}})();
 </script>
-<script src="/assets/js/report.js?v=20261210a"></script>
+<script src="/assets/js/report.js?v=20261210c"></script>
 <!-- /r:foot -->
 
 </body></html>
