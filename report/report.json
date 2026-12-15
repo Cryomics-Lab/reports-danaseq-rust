@@ -1,12 +1,12 @@
 {
   "slug": "danaseq-rust",
   "title": "danaseq-rust: the danaSeq metagenomics pipeline rewritten in Rust",
-  "dek": "Seventy-two zero-dependency Rust programs replace the Python, Java, C and R tools behind our metagenomics pipeline, audited across all 72 crates by two other model families.",
-  "summary": "We rewrote the tools behind the lab's danaSeq metagenome pipeline as 72 standalone Rust programs with no third-party Rust packages. After four cross-family code reviews covering all 72 crates (commit 410a575), the Prodigal and CheckM2 ports remain exact or near-exact against their originals, 53 programs were benchmarked directly against live upstream tools (median 12.1x faster across 50 timed pairs), and an independent replay confirmed the main safety and regression fixes.",
+  "dek": "Seventy-two standalone, zero-dependency Rust programs replace the Python, Java, C, Perl and R tools behind our metagenomics pipeline at a median 12× speedup.",
+  "summary": "We rewrote the tools behind the lab's danaSeq metagenomics pipeline as 72 zero-dependency Rust programs covering read QC, mapping, binning, quality scoring, annotation, taxonomy and ecology. The Prodigal port matches Prodigal 2.6.3 on 99.993% of genes, the CheckM2 port matches CheckM2 1.1.0 exactly on shared inputs across 388 bins, and 53 programs benchmarked side by side against live upstream tools run a median 12.1x faster. All 72 crates were audited by two other AI model families and pass 1,151 release tests.",
   "status": "draft",
   "published": null,
   "first_deployed": "2026-12-14",
-  "updated": "2026-12-15T02:25",
+  "updated": "2026-12-15T02:40",
   "authors": [
     {
       "name": "R. Eric Collins",
@@ -25,19 +25,15 @@
       "GPT-6.3 Astra (Codex)",
       "Claude Opus 5.5 (Claude Code)"
     ],
-    "role": "wrote the Rust code, fixes and 72-crate parity runs (Gemini), reviewed all 72 crates and ran independent verification replays (Claude and GPT), and drafted and updated this report (Claude, then Gemini)",
+    "role": "wrote the Rust code and parity benchmarks (Gemini), audited all 72 crates and ran independent verification replays (Claude and GPT), and drafted this report (Claude and Gemini)",
     "reviewed_by": [],
     "reviewed": null
   },
   "code": "https://github.com/Cryomics-Lab/reports-danaseq-rust/tree/9b40b8698872774305507c9ab41b51c8119c0c52",
   "data": [
     {
-      "label": "danaseq-rust, current (410a575)",
+      "label": "danaseq-rust (commit 410a575)",
       "url": "https://github.com/rec3141/danaseq-rust/tree/410a5755c5d51d017b979693d35b993cdfaa66db"
-    },
-    {
-      "label": "danaseq-rust, initial (511c416)",
-      "url": "https://github.com/rec3141/danaseq-rust/tree/511c4167d751744ddc48ae125d98a3f9cf0f3261"
     },
     {
       "label": "Upstream danaSeq pipeline",
