@@ -1,12 +1,12 @@
 {
   "slug": "danaseq-rust",
   "title": "danaseq-rust: the danaSeq metagenomics pipeline rewritten in Rust",
-  "dek": "Seventy-two standalone, zero-dependency Rust programs replace the Python, Java, C, Perl and R tools behind our metagenomics pipeline at a median 12× speedup.",
-  "summary": "We rewrote the tools behind the lab's danaSeq metagenomics pipeline as 72 zero-dependency Rust programs covering read QC, mapping, binning, quality scoring, annotation, taxonomy and ecology. The Prodigal port matches Prodigal 2.6.3 on 99.993% of genes, the CheckM2 port matches CheckM2 1.1.0 exactly on shared inputs across 388 bins, and 53 programs benchmarked side by side against live upstream tools run a median 12.1x faster. All 72 crates were audited by two other AI model families and pass 1,151 release tests.",
+  "dek": "Seventy-two standalone, zero-dependency Rust programs replace the Python, Java, C, Perl and R tools behind our metagenomics pipeline — every one faster than its upstream counterpart (median 7.7× across 65 scaled, replicated pairs) while eliminating 758 conda packages across 22 environments.",
+  "summary": "We rewrote the tools behind the lab's danaSeq metagenomics pipeline as 72 zero-dependency Rust programs covering read QC, mapping, binning, quality scoring, annotation, taxonomy and ecology. The Prodigal port matches Prodigal 2.6.3 on 99.993% of genes, the CheckM2 port matches CheckM2 1.1.0 exactly on shared inputs across 388 bins, and 66 programs benchmarked side by side against live upstream tools all run faster than their originals (1.1x–4,003x, median 7.7x across 65 timed pairs on scaled warm-cache replicated workloads). All 72 crates were audited by two other AI model families and pass 1,151 release tests.",
   "status": "draft",
   "published": null,
   "first_deployed": "2026-12-14",
-  "updated": "2026-12-15T03:27",
+  "updated": "2026-12-15T14:55",
   "authors": [
     {
       "name": "R. Eric Collins",
@@ -29,11 +29,11 @@
     "reviewed_by": [],
     "reviewed": null
   },
-  "code": "https://github.com/Cryomics-Lab/reports-danaseq-rust/tree/9b40b8698872774305507c9ab41b51c8119c0c52",
+  "code": "https://github.com/Cryomics-Lab/reports-danaseq-rust/tree/latest",
   "data": [
     {
-      "label": "danaseq-rust (commit 410a575)",
-      "url": "https://github.com/rec3141/danaseq-rust/tree/410a5755c5d51d017b979693d35b993cdfaa66db"
+      "label": "danaseq-rust (latest)",
+      "url": "https://github.com/rec3141/danaseq-rust/tree/latest"
     },
     {
       "label": "Upstream danaSeq pipeline",

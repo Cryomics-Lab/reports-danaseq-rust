@@ -160,7 +160,7 @@ def build_checkm2_figure():
     })
     fig, axes = plt.subplots(2, 2, figsize=(10.5, 11.4), facecolor="#ffffff")
     fig.subplots_adjust(left=0.095, right=0.975, top=0.875, bottom=0.105, hspace=0.34, wspace=0.26)
-    fig.text(0.5, 0.965, "CheckM2 1.1.0 vs checkm2-rs (commit 410a575)", ha="center", fontsize=17, weight="bold")
+    fig.text(0.5, 0.965, "CheckM2 1.1.0 vs checkm2-rs", ha="center", fontsize=17, weight="bold")
     fig.text(0.5, 0.935, "388 bins across four data sets · Upstream CheckM2 1.1.0 (x) vs Rust checkm2-rs (y)", ha="center", fontsize=11.5, color="#3f5560")
 
     for col, (col_title, col_sub) in enumerate([
@@ -250,6 +250,17 @@ def build_checkm2_figure():
     fig.savefig(out_png, dpi=180)
     plt.close(fig)
     print(f"Wrote {out_png}")
+
+    # Generate 1200x800 thumbnail cropped to the completeness parity panels
+    from PIL import Image
+    im = Image.open(out_png).convert("RGB")
+    w, h = im.size
+    top = int(h * 0.085)
+    crop_h = int(w * (800 / 1200))
+    thumb = im.crop((0, top, w, min(h, top + crop_h))).resize((1200, 800), Image.Resampling.LANCZOS)
+    thumb_png = SITE_IMG / "thumb.png"
+    thumb.save(thumb_png, optimize=True)
+    print(f"Wrote {thumb_png}")
 
 
 def copy_polar16_data():
