@@ -86,7 +86,7 @@
 <p class="eyebrow"><a href="/reports/">Reports</a><span class="r-status draft">draft</span></p>
 <h1>danaseq-rust: the danaSeq metagenomics pipeline rewritten in Rust</h1>
 <p class="r-dek">Seventy-two standalone, zero-dependency Rust programs replace the Python, Java, C, Perl and R tools behind our metagenomics pipeline at a median 12.5× speedup while eliminating 758 conda packages across 22 environments.</p>
-<div class="r-byline"><div><h4>Authors</h4><p><a href="https://cryomics.org/people/">R. Eric Collins</a></p></div><div><h4>Affiliations</h4><p>Cryomics Lab, University of Manitoba</p></div><div><h4>Dates</h4><p class="r-dates"><span>First posted <time datetime="2026-12-14">14 Dec 2026</time></span><span>Last revised <time datetime="2026-12-15">15 Dec 2026</time></span><span>Unpublished draft</span></p></div><div><h4>Code &amp; data</h4><ul class="r-links"><li><a href="https://github.com/Cryomics-Lab/reports-danaseq-rust/tree/fe1cf3a547d1bc44e6c3aa95888fe42af0cce364">Code</a></li><li><a href="https://github.com/rec3141/danaseq-rust/tree/3e6e07c">danaseq-rust (tools &amp; READMEs)</a></li><li><a href="https://github.com/rec3141/danaSeq">Upstream danaSeq pipeline</a></li><li><a href="https://www.ebi.ac.uk/ena/browser/view/ERR15799235">Polar metagenome ERR15799235</a></li></ul></div></div>
+<div class="r-byline"><div><h4>Authors</h4><p><a href="https://cryomics.org/people/">R. Eric Collins</a></p></div><div><h4>Affiliations</h4><p>Cryomics Lab, University of Manitoba</p></div><div><h4>Dates</h4><p class="r-dates"><span>First posted <time datetime="2026-12-14">14 Dec 2026</time></span><span>Last revised <time datetime="2026-12-15">15 Dec 2026</time></span><span>Unpublished draft</span></p></div><div><h4>Code &amp; data</h4><ul class="r-links"><li><a href="https://github.com/Cryomics-Lab/reports-danaseq-rust/tree/latest">Code (latest)</a></li><li><a href="https://github.com/rec3141/danaseq-rust/tree/latest">danaseq-rust (latest)</a></li><li><a href="https://github.com/rec3141/danaSeq">Upstream danaSeq pipeline</a></li><li><a href="https://www.ebi.ac.uk/ena/browser/view/ERR15799235">Polar metagenome ERR15799235</a></li></ul></div></div>
 <p class="r-ai"><strong>How this was made.</strong> Gemini 4 Neon (Antigravity), GPT-6.3 Astra (Codex), Claude Opus 5.5 (Claude Code) wrote the Rust code and parity benchmarks (Gemini), audited all 72 crates and ran independent verification replays (Claude and GPT), and drafted this report (Claude and Gemini). <strong>Not yet reviewed by a person.</strong></p>
 </header>
 <!-- /r:title -->
@@ -279,10 +279,11 @@
   prototypes; MEGAHIT, metaSPAdes, metaFlye and metaMDBG remain our production assemblers.</p>
   <p>The 72-crate parity runs and 16-sample workflow timings are our own measurements on small-to-medium fixtures and
   have not yet been repeated independently by another model family, whereas the Prodigal gene counts, CheckM2
-  shared-input scores and the adversarial safety replay at commit 410a575 were verified independently. Nineteen crates
-  lacked a runnable local upstream counterpart on this host and rest on synthetic ground truth or internal invariants;
-  eukscreen-rs's default weights were trained on CAMI III toy/short, making its CAMI III check in-distribution.
-  Cluster dogfooding comparisons on giant freshwater and marine nanopore co-assemblies are in progress.</p>
+  shared-input scores and the adversarial safety replay at commit 410a575 were verified independently. Six crates are
+  custom lab tools with no standalone upstream binary (plus one pending DB-dependent run), resting on synthetic ground
+  truth or internal invariants; eukscreen-rs's default weights were trained on CAMI III toy/short, making its CAMI III
+  check in-distribution. Cluster dogfooding comparisons on giant freshwater and marine nanopore co-assemblies are in
+  progress.</p>
 
   <h2 id="methods">Methods</h2>
   <p>All results report rec3141/danaseq-rust at commit 410a575, compiled offline with stable Rust in release mode
@@ -298,8 +299,10 @@
   2.31.1, minimap2, strobealign, jgi_summarize_bam_contig_depths, skani, CoverM, R vegan 2.7.8 and phangorn 2.12.1,
   MetaBAT2 2.12.1, SemiBin2 2.2.0, VAMB 5.0.4, MaxBin 2.2.7, LorBin 0.1.0, DAS Tool 1.1.7, MAGScoT, CheckM 1.2.3,
   HMMER 3.4, DIAMOND 2.1.11, AMRFinderPlus 4.2.7, DefenseFinder 2.0.1, MetaEuk, MMseqs2, Kraken2 2.1.3, MAFFT 7.505,
-  MUSCLE 5.2, FastTree 2.2.0, FIt-SNE 1.2.1, SPAdes 4.0.0, Racon 1.5.0 and Bandage 0.8.1). Derived tables and figure
-  scripts are archived in the companion GitHub repository.</p>
+  MUSCLE 5.2, FastTree 2.2.0, FIt-SNE 1.2.1, SPAdes 4.0.0, Racon 1.5.0, Bandage 0.8.1, fastp 1.4.0,
+  featureCounts 2.1.1, Salmon 2.13.0, QUAST 5.3.0, Polypolish 0.7.1, COMEBin 1.1.0, Panaroo 1.8.1, BUSCO 6.1.0,
+  inStrain 1.10.0, DESeq2 1.50.2, edgeR 4.10.7, MultiQC 1.35, metaMDBG 1.3.1, myloasm 0.5.0 and Unicycler 0.5.1).
+  Derived tables and figure scripts are archived in the companion GitHub repository.</p>
 </article>
 
 <div class="r-appendix">
