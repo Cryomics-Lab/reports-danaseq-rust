@@ -225,11 +225,12 @@
   matched single-tool benchmark.</p>
 
   <figure id="fig-time" class="l-wide">
-    <img src="img/time-accumulation.png" alt="Four line charts of cumulative task time by pipeline stage. Upstream curves rise to 45 to 77 minutes; Rust curves stay under 10 minutes except on a 1.38 Gb nanopore co-assembly.">
-    <figcaption>Cumulative task time by pipeline stage. A: binning on 16 polar metagenomes, upstream against two Rust
-    settings (the current 410a575 build lowers default danaseq-rs further to a 1.9-minute median). B: upstream assembly
-    pipeline. C: two multi-sample co-assemblies. D: Rust binners on CAMI III gut as binners are added. Developer
-    measurements; parallel tasks overlap in elapsed time.</figcaption>
+    <img src="img/time-accumulation.png" alt="Four line charts of cumulative task time by pipeline stage. Upstream curves rise to 45 to 77 minutes; Rust curves at commit 410a575 stay under 8 minutes on Polar 16 and the 432 Mb sea-ice co-assembly, and under 39 minutes on the 1.38 Gb nanopore co-assembly.">
+    <figcaption>Cumulative task time by pipeline stage. A: binning on 16 polar metagenomes, upstream against two
+    410a575 Rust settings across all 16 samples (default 2.0 min median with VAMB, fast4 1.7 min median without VAMB,
+    four concurrent 4-core runs; inset zooms 0–3.2 min). B: upstream assembly pipeline. C: two multi-sample
+    co-assemblies, with PRJEB101482 updated to commit 410a575 (7.2 min default, 5.8 min fast4). D: Rust binners on
+    CAMI III gut as binners are added. Developer measurements; parallel tasks overlap in elapsed time.</figcaption>
   </figure>
 
   <h2 id="quality">Independent code review and verification</h2>

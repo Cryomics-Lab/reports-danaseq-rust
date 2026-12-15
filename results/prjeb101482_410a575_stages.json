@@ -1,0 +1,63 @@
+{
+  "commit": "410a575",
+  "threads": 6,
+  "seed": 42,
+  "default": {
+    "total_wall_sec": 435.207,
+    "sum_stage_wall_sec": 430.752,
+    "peak_rss_mb": 2052.0,
+    "failed_stages": [],
+    "stage_wall_sec": {
+      "01_eukscreen": 3.863,
+      "02a_filter_1kb": 1.497,
+      "02_orfcall": 60.693,
+      "03_hmmscan": 69.112,
+      "03b_markers_json": 0.022,
+      "04a_metabat_rs": 9.65,
+      "04b_semibin_rs": 23.336,
+      "04c_comebin_rs": 186.575,
+      "04d_vamb_rs": 38.941,
+      "05_peel_metabat_rs": 3.599,
+      "05_peel_semibin_rs": 3.413,
+      "05_peel_comebin_rs": 4.543,
+      "05_peel_vamb_rs": 2.357,
+      "06a_binette_rs": 0.457,
+      "06b_magscot_rs": 0.343,
+      "06c_extract_bins": 2.045,
+      "07a_checkm_rs": 1.218,
+      "07b_rrna_sort_rs": 4.309,
+      "08a_mge_scan_rs": 4.505,
+      "08b_bgc_defense_rs": 1.396,
+      "08c_vizprep_rs": 8.878
+    }
+  },
+  "fast4": {
+    "total_wall_sec": 354.128,
+    "sum_stage_wall_sec": 348.384,
+    "peak_rss_mb": 2158.4,
+    "failed_stages": [],
+    "stage_wall_sec": {
+      "01_eukscreen": 3.397,
+      "02a_filter_1kb": 0.93,
+      "02_orfcall": 50.284,
+      "03_hmmscan": 36.955,
+      "03b_markers_json": 0.01,
+      "04a_metabat_rs": 5.853,
+      "04b_semibin_rs": 25.001,
+      "04c_comebin_rs": 167.951,
+      "04d_maxbin_rs": 22.066,
+      "05_peel_metabat_rs": 3.556,
+      "05_peel_semibin_rs": 3.918,
+      "05_peel_comebin_rs": 4.282,
+      "05_peel_maxbin_rs": 4.145,
+      "06a_binette_rs": 0.619,
+      "06b_magscot_rs": 0.395,
+      "06c_extract_bins": 1.901,
+      "07a_checkm_rs": 1.056,
+      "07b_rrna_sort_rs": 4.059,
+      "08a_mge_scan_rs": 4.335,
+      "08b_bgc_defense_rs": 0.889,
+      "08c_vizprep_rs": 6.781
+    }
+  }
+}
