@@ -1,0 +1,63 @@
+{
+  "cohorts": [
+    {
+      "cohort": "Polar",
+      "n": 41,
+      "vs_checkm2_mae_c": 0.7161,
+      "vs_checkm2_max_c": 4.24,
+      "vs_checkm2_mae_x": 0.0832,
+      "vs_checkm2_max_x": 0.92,
+      "vs_511c416_mae_c": 1.1685,
+      "vs_511c416_max_c": 10.19,
+      "vs_511c416_mae_x": 0.1002,
+      "vs_511c416_max_x": 0.66
+    },
+    {
+      "cohort": "Zymo",
+      "n": 6,
+      "vs_checkm2_mae_c": 1.8383,
+      "vs_checkm2_max_c": 6.67,
+      "vs_checkm2_mae_x": 1.4317,
+      "vs_checkm2_max_x": 5.88,
+      "vs_511c416_mae_c": 1.8967,
+      "vs_511c416_max_c": 7.02,
+      "vs_511c416_mae_x": 2.0267,
+      "vs_511c416_max_x": 7.34
+    },
+    {
+      "cohort": "GENICEII Binette",
+      "n": 202,
+      "vs_checkm2_mae_c": 0.8764,
+      "vs_checkm2_max_c": 28.16,
+      "vs_checkm2_mae_x": 0.1297,
+      "vs_checkm2_max_x": 2.88,
+      "vs_511c416_mae_c": 0.9919,
+      "vs_511c416_max_c": 25.75,
+      "vs_511c416_mae_x": 0.2044,
+      "vs_511c416_max_x": 3.19
+    },
+    {
+      "cohort": "GENICEII MAGScoT",
+      "n": 139,
+      "vs_checkm2_mae_c": 0.9041,
+      "vs_checkm2_max_c": 24.01,
+      "vs_checkm2_mae_x": 0.1906,
+      "vs_checkm2_max_x": 2.95,
+      "vs_511c416_mae_c": 1.2386,
+      "vs_511c416_max_c": 23.27,
+      "vs_511c416_mae_x": 0.3014,
+      "vs_511c416_max_x": 5.72
+    }
+  ],
+  "total": {
+    "n": 388,
+    "vs_checkm2_mae_c": 0.8843,
+    "vs_checkm2_max_c": 28.16,
+    "vs_checkm2_mae_x": 0.1667,
+    "vs_checkm2_max_x": 5.88,
+    "vs_511c416_mae_c": 1.1129,
+    "vs_511c416_max_c": 25.75,
+    "vs_511c416_mae_x": 0.2563,
+    "vs_511c416_max_x": 7.34
+  }
+}
